@@ -1,3 +1,24 @@
+# 상하이콕
+
+상하이 여행 장소를 검색하고 중국어 주소를 복사하거나 고덕지도로 이동하는 웹사이트와 토스 미니앱입니다.
+
+## 토스 미니앱 빌드 및 제출
+
+- Node.js 24 이상에서 `npm ci`를 실행합니다. SDK 3.13의 번들 도구가 Node.js 24를 요구합니다.
+- `npm run dev`: 일반 Next.js 개발 서버를 실행합니다.
+- `npm run build`: 토스용 정적 사이트를 `dist`에 만들고 `shanghaikok.ait`를 생성합니다.
+- `npx next build`: Vercel용 웹사이트 빌드입니다. Vercel도 이 명령을 사용합니다.
+- 앱인토스 콘솔의 `shanghaikok` 앱에서 버전을 등록하고 `.ait` 파일을 업로드합니다. QR로 토스앱에서 확인한 뒤 검토를 요청합니다.
+- CLI 토큰이 설정되어 있다면 `npm run deploy`로 번들을 업로드할 수도 있습니다. 업로드와 심사 요청은 별도 단계입니다.
+
+토스 빌드는 `TOSS_BUILD=1`로 웹사이트 빌드와 구분합니다. 토스 번들에서는 PWA 서비스워커 등록과 Google 광고/분석 스크립트를 실행하지 않습니다. 일반 웹사이트에서는 PWA를 유지하고 `/serwist/sw.js`에 루트 scope 허용 헤더를 제공합니다.
+
+서버 전용 경로의 정적 변환은 `scripts/build-toss.mjs`가 임시 적용하고 성공·실패 시 원복합니다. 치환 대상이 달라지면 빌드를 실패시켜 잘못된 번들이 제출되지 않게 합니다.
+
+이번 변경 파일의 lint, TypeScript 검사, 토스/웹사이트 빌드와 정적 번들의 홈·탐색·지역 필터·검색·환율 계산기를 검증했습니다. 전체 lint에는 기존 `set-state-in-effect` 및 JSX 따옴표 오류가 남아 있습니다. 실제 기기에서 고덕지도 전환과 토스앱 실행은 별도로 확인해야 합니다.
+
+---
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

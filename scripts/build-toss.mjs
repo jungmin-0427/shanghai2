@@ -9,14 +9,6 @@ import { execSync } from "child_process";
 
 const patches = [
   {
-    file: "next.config.ts",
-    apply: (s) =>
-      s.replace(
-        "const nextConfig: NextConfig = {",
-        'const nextConfig: NextConfig = {\n  output: "export",\n  distDir: "dist",\n  images: { unoptimized: true },'
-      ),
-  },
-  {
     file: "app/opengraph-image.tsx",
     apply: (s) =>
       s.replace(
@@ -67,14 +59,16 @@ const patches = [
 ];
 
 // 원본 저장 → 패치 적용
-const originals = patches.map(({ file, apply }) => {
-  const original = readFileSync(file, "utf8");
-  writeFileSync(file, apply(original));
-  return { file, original };
-});
-
+const originals = [];
 try {
-  execSync("next build", { stdio: "inherit" });
+  for (const { file, apply } of patches) {
+    const original = readFileSync(file, "utf8");
+    const patched = apply(original);
+    if (patched === original) throw new Error(`Toss build patch did not match: ${file}`);
+    originals.push({ file, original });
+    writeFileSync(file, patched);
+  }
+  execSync("next build", { stdio: "inherit", env: { ...process.env, TOSS_BUILD: "1" } });
 } finally {
   // 성공/실패 무관하게 항상 원복
   originals.forEach(({ file, original }) => writeFileSync(file, original));

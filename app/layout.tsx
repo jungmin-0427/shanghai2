@@ -44,6 +44,7 @@ export default function RootLayout({
   return (
     <html lang="ko" className="h-full">
       <head>
+        {process.env.NEXT_PUBLIC_TOSS_BUILD !== "1" && <>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-4L3NX53M56"
           strategy="afterInteractive"
@@ -61,6 +62,7 @@ export default function RootLayout({
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3315301463848602"
           crossOrigin="anonymous"
         ></script>
+        </>}
         <script
           dangerouslySetInnerHTML={{
             __html: `

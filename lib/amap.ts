@@ -1,4 +1,3 @@
-import { Device } from "@apps-in-toss/web-framework";
 import type { Place } from "@/data/places";
 
 function hasPoiId(place: Place): boolean {
@@ -46,7 +45,10 @@ export function openAmap(place: Place): void {
   // 토스 미니앱 WebView 안에서는 커스텀 스킴(iosamap://, androidamap://)이 인앱 브라우저로
   // 가로채져 느리고 위치 권한 팝업까지 뜨므로, Device.openURL로 기기 외부(고덕지도 앱)에서 열어요.
   if (isTossWebView()) {
-    Device.openURL(getAmapUrl(place)).catch(() => {});
+    // Load the native bridge only when requested; the page can render without it.
+    import("@apps-in-toss/web-framework")
+      .then(({ Device }) => Device.openURL(getAmapUrl(place)))
+      .catch(() => {});
     return;
   }
 

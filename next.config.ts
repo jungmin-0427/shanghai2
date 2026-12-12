@@ -2,7 +2,21 @@ import type { NextConfig } from "next";
 import { withSerwist } from "@serwist/turbopack";
 
 const nextConfig: NextConfig = {
-  // Turbopack이 기본 번들러입니다. webpack 전용 설정은 사용하지 않습니다.
+  env: {
+    NEXT_PUBLIC_TOSS_BUILD: process.env.TOSS_BUILD === "1" ? "1" : "0",
+  },
+  ...(process.env.TOSS_BUILD === "1" ? {
+    output: "export",
+    distDir: "dist",
+    images: { unoptimized: true },
+  } : {
+    async headers() {
+      return [{
+        source: "/serwist/sw.js",
+        headers: [{ key: "Service-Worker-Allowed", value: "/" }],
+      }];
+    },
+  }),
 };
 
 export default withSerwist(nextConfig);
