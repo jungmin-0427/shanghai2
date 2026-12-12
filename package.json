@@ -10,6 +10,7 @@
     "build": "node scripts/build-toss.mjs && ait build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "amap:poi": "node scripts/amap-poi-resolve.mjs",
     "amap:poi:apply": "node scripts/amap-poi-apply.mjs",
     "naver:candidates": "node scripts/naver-blog-candidates.mjs",

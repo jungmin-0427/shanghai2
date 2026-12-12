@@ -12,16 +12,18 @@ export function filterPlaces(
     area: Area | "all";
   }
 ): Place[] {
+  const normalize = (s: string) => s.trim().toLowerCase().normalize("NFC");
+  const q = normalize(query);
   return places.filter((place) => {
     const matchCategory = category === "all" || place.category === category;
     const matchArea = area === "all" || place.area === area;
 
-    const normalize = (s: string) => s.trim().toLowerCase().normalize("NFC");
-    const q = normalize(query);
     const matchQuery =
       !q ||
       normalize(place.nameKo).includes(q) ||
-      normalize(place.nameZh).includes(q);
+      normalize(place.nameZh).includes(q) ||
+      normalize(place.area).includes(q) ||
+      normalize(place.addressZh ?? "").includes(q);
 
     return matchCategory && matchArea && matchQuery;
   });

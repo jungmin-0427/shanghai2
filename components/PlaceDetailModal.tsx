@@ -26,7 +26,7 @@ export default function PlaceDetailModal({ place, onClose, onCopied }: PlaceDeta
       onCopied?.({ label: place.nameKo, message: "주소 복사 완료!" });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      onCopied?.({ message: "클립보드 복사에 실패했습니다." });
+      onCopied?.({ message: "클립보드 복사에 실패했습니다.", kind: "error" });
     }
   }
 

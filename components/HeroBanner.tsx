@@ -4,24 +4,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import SearchBar from '@/components/SearchBar';
 import { WeatherSheet, ExchangeSheet } from '@/components/UtilitySheet';
+import { getShanghaiDay, type CalendarDay } from '@/lib/travel';
 
 // ── 날씨 ────────────────────────────────────────────
 const WEATHER_CACHE_KEY = "weather_cache";
 const WEATHER_CACHE_TTL = 30 * 60 * 1000;
 const WEATHER_API_URL =
   "https://api.open-meteo.com/v1/forecast?latitude=31.2304&longitude=121.4737&current=temperature_2m,weathercode&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=Asia/Shanghai&forecast_days=2";
-
-function getWeatherEmoji(code: number): string {
-  if (code === 0)  return "☀️";
-  if (code <= 2)   return "🌤️";
-  if (code === 3)  return "☁️";
-  if (code <= 48)  return "🌫️";
-  if (code <= 55)  return "🌦️";
-  if (code <= 67)  return "🌧️";
-  if (code <= 77)  return "🌨️";
-  if (code <= 82)  return "🌧️";
-  return "⛈️";
-}
 
 interface WeatherData {
   temp: number;
@@ -35,18 +24,33 @@ interface WeatherData {
 
 function useWeather() {
   const [data, setData] = useState<WeatherData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
 
   const fetch_ = useCallback(async () => {
+    setIsLoading(true);
+    setIsError(false);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      const raw = localStorage.getItem(WEATHER_CACHE_KEY);
-      if (raw) {
-        const d = JSON.parse(raw);
-        if (Date.now() - d.cachedAt < WEATHER_CACHE_TTL && d.tomorrowMax != null) {
-          setData(d); return;
+      // Storage restrictions or a malformed cache must not prevent a network request.
+      try {
+        const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (Date.now() - d.cachedAt >= 0 && Date.now() - d.cachedAt < WEATHER_CACHE_TTL &&
+            [d.temp, d.code, d.todayMax, d.todayMin, d.tomorrowCode, d.tomorrowMax, d.tomorrowMin].every(Number.isFinite)) {
+            setData(d); return;
+          }
         }
-      }
-      const res = await fetch(WEATHER_API_URL);
+      } catch {}
+      const res = await fetch(WEATHER_API_URL, { signal: controller.signal });
+      if (!res.ok) throw new Error(`Weather API: ${res.status}`);
       const json = await res.json();
+      const values = [json.current?.temperature_2m, json.current?.weathercode,
+        json.daily?.temperature_2m_max?.[0], json.daily?.temperature_2m_min?.[0],
+        json.daily?.weathercode?.[1], json.daily?.temperature_2m_max?.[1], json.daily?.temperature_2m_min?.[1]];
+      if (!values.every((v) => typeof v === "number" && Number.isFinite(v))) throw new Error("Invalid weather response");
       const fetched: WeatherData = {
         temp: Math.round(json.current.temperature_2m),
         code: json.current.weathercode,
@@ -57,12 +61,20 @@ function useWeather() {
         tomorrowMin: Math.round(json.daily.temperature_2m_min[1]),
       };
       setData(fetched);
-      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ...fetched, cachedAt: Date.now() }));
-    } catch {}
+      try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ...fetched, cachedAt: Date.now() })); } catch {}
+    } catch {
+      setIsError(true);
+    } finally {
+      clearTimeout(timeout);
+      setIsLoading(false);
+    }
   }, []);
 
-  useEffect(() => { fetch_(); }, [fetch_]);
-  return data;
+  useEffect(() => {
+    const timer = setTimeout(() => { void fetch_(); }, 0);
+    return () => clearTimeout(timer);
+  }, [fetch_]);
+  return { data, isLoading, isError, refresh: fetch_ };
 }
 
 interface FloatingElementProps {
@@ -108,21 +120,18 @@ interface HeroBannerProps {
 
 export default function HeroBanner({ searchValue, onSearchChange }: HeroBannerProps) {
   const [tipIndex, setTipIndex] = useState(0);
-  const [today, setToday] = useState<{ month: number; day: number } | null>(null);
+  const [today, setToday] = useState<CalendarDay | null>(null);
   const [weatherOpen, setWeatherOpen] = useState(false);
   const [exchangeOpen, setExchangeOpen] = useState(false);
   const weather = useWeather();
 
   useEffect(() => {
-    // 클라이언트에서만 날짜 설정 (hydration 오류 방지), tip은 0번부터 순서대로 노출
-    setTipIndex(0);
-    const now = new Date();
-    setToday({ month: now.getMonth() + 1, day: now.getDate() });
-
+    const initialDate = setTimeout(() => setToday(getShanghaiDay()), 0);
     const timer = setInterval(() => {
+      setToday(getShanghaiDay());
       setTipIndex((prev) => (prev + 1) % TIPS.length);
     }, 10000);
-    return () => clearInterval(timer);
+    return () => { clearTimeout(initialDate); clearInterval(timer); };
   }, []);
 
   return (
@@ -172,7 +181,8 @@ export default function HeroBanner({ searchValue, onSearchChange }: HeroBannerPr
       </div>
 
       {/* 바텀시트 */}
-      <WeatherSheet isOpen={weatherOpen} onClose={() => setWeatherOpen(false)} weather={weather} today={today} />
+      <WeatherSheet isOpen={weatherOpen} onClose={() => setWeatherOpen(false)} weather={weather.data} today={today}
+        isLoading={weather.isLoading} isError={weather.isError} onRetry={weather.refresh} />
       <ExchangeSheet isOpen={exchangeOpen} onClose={() => setExchangeOpen(false)} />
 
       {/* 왼쪽 열 (x ≤ 25%) */}

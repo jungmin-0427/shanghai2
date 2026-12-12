@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { X, RefreshCw } from "lucide-react";
+import { getNextDay, isValidRate, type CalendarDay } from "@/lib/travel";
 
 // ── 환율 ──────────────────────────────────────────────
 const CACHE_KEY = "exchange_rate_cache";
@@ -13,7 +14,7 @@ function loadCache(): { rate: number; cachedAt: number } | null {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (Date.now() - data.cachedAt < CACHE_TTL) return data;
+    if (isValidRate(data.rate) && Date.now() - data.cachedAt >= 0 && Date.now() - data.cachedAt < CACHE_TTL) return data;
     return null;
   } catch { return null; }
 }
@@ -25,7 +26,7 @@ function saveCache(rate: number) {
 }
 
 function formatKrw(v: number) { return Math.round(v).toLocaleString("ko-KR"); }
-function formatCny(v: number) { return v.toLocaleString("zh-CN", { maximumFractionDigits: 2 }); }
+function formatCny(v: number) { return v.toLocaleString("zh-CN", { useGrouping: false, maximumFractionDigits: 2 }); }
 
 // ── 날씨 ──────────────────────────────────────────────
 function getWeatherEmoji(code: number) {
@@ -67,13 +68,16 @@ interface WeatherSheetProps {
   isOpen: boolean;
   onClose: () => void;
   weather: WeatherData | null;
-  today: { month: number; day: number } | null;
+  today: CalendarDay | null;
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
 }
 
-export function WeatherSheet({ isOpen, onClose, weather, today }: WeatherSheetProps) {
+export function WeatherSheet({ isOpen, onClose, weather, today, isLoading, isError, onRetry }: WeatherSheetProps) {
   if (!isOpen) return null;
 
-  const tomorrow = today ? { month: today.month, day: today.day + 1 } : null;
+  const tomorrow = today ? getNextDay(today) : null;
 
   return (
     <>
@@ -83,7 +87,7 @@ export function WeatherSheet({ isOpen, onClose, weather, today }: WeatherSheetPr
           <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-base font-bold text-gray-900">상하이 날씨</h2>
-            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 transition-colors">
+            <button onClick={onClose} aria-label="날씨 닫기" className="p-1.5 rounded-full hover:bg-gray-100 transition-colors">
               <X className="w-4 h-4 text-gray-500" />
             </button>
           </div>
@@ -110,6 +114,11 @@ export function WeatherSheet({ isOpen, onClose, weather, today }: WeatherSheetPr
                 <p className="text-xs text-gray-500">{getWeatherLabel(weather.tomorrowCode)}</p>
               </div>
             </div>
+          ) : isError ? (
+            <div className="py-4 text-center">
+              <p className="text-sm text-red-400 mb-3">날씨 정보를 불러올 수 없어요</p>
+              <button onClick={onRetry} disabled={isLoading} className="text-sm text-red-500 underline">다시 시도</button>
+            </div>
           ) : (
             <p className="text-sm text-gray-400 py-4 text-center">날씨 정보를 불러오는 중...</p>
           )}
@@ -130,8 +139,12 @@ export function ExchangeSheet({ isOpen, onClose }: ExchangeSheetProps) {
   const [updatedAt, setUpdatedAt] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
-  const [cnyInput, setCnyInput] = useState("100");
-  const [krwInput, setKrwInput] = useState("");
+  const [amount, setAmount] = useState("100");
+  const [inputCurrency, setInputCurrency] = useState<"CNY" | "KRW">("CNY");
+  const number = Number(amount.replace(/,/g, ""));
+  const canConvert = rate !== null && amount.trim() !== "" && Number.isFinite(number) && number >= 0;
+  const cnyInput = inputCurrency === "CNY" ? amount : canConvert ? formatCny(number / rate!) : "";
+  const krwInput = inputCurrency === "KRW" ? amount : canConvert ? formatKrw(number * rate!) : "";
 
   const fetchRate = useCallback(async (force = false) => {
     if (!force) {
@@ -144,11 +157,14 @@ export function ExchangeSheet({ isOpen, onClose }: ExchangeSheetProps) {
     }
     setIsLoading(true);
     setIsError(false);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      const res = await fetch(API_URL);
+      const res = await fetch(API_URL, { signal: controller.signal });
       if (!res.ok) throw new Error();
       const json = await res.json();
-      const r: number = json.rates.KRW;
+      const r: unknown = json.rates?.KRW;
+      if (!isValidRate(r)) throw new Error("Invalid exchange rate");
       setRate(r);
       saveCache(r);
       setUpdatedAt(new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }));
@@ -158,37 +174,32 @@ export function ExchangeSheet({ isOpen, onClose }: ExchangeSheetProps) {
         const raw = localStorage.getItem(CACHE_KEY);
         if (raw) {
           const d = JSON.parse(raw);
-          setRate(d.rate);
-          setUpdatedAt(new Date(d.cachedAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) + " (오래됨)");
+          if (isValidRate(d.rate) && Number.isFinite(d.cachedAt)) {
+            setRate(d.rate);
+            setUpdatedAt(new Date(d.cachedAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) + " (오래됨)");
+          }
         }
       } catch {}
     } finally {
+      clearTimeout(timeout);
       setIsLoading(false);
     }
   }, []);
 
-  useEffect(() => { if (isOpen) fetchRate(); }, [isOpen, fetchRate]);
-
   useEffect(() => {
-    if (rate && cnyInput === "100" && krwInput === "") {
-      setKrwInput(formatKrw(100 * rate));
-    }
-  }, [rate, cnyInput, krwInput]);
+    if (!isOpen) return;
+    const timer = setTimeout(() => { void fetchRate(); }, 0);
+    return () => clearTimeout(timer);
+  }, [isOpen, fetchRate]);
 
   function handleCnyChange(val: string) {
-    setCnyInput(val);
-    if (rate && val !== "") {
-      const n = parseFloat(val.replace(/,/g, ""));
-      setKrwInput(isNaN(n) ? "" : formatKrw(n * rate));
-    } else setKrwInput("");
+    setInputCurrency("CNY");
+    setAmount(val);
   }
 
   function handleKrwChange(val: string) {
-    setKrwInput(val);
-    if (rate && val !== "") {
-      const n = parseFloat(val.replace(/,/g, ""));
-      setCnyInput(isNaN(n) ? "" : formatCny(n / rate));
-    } else setCnyInput("");
+    setInputCurrency("KRW");
+    setAmount(val);
   }
 
   if (!isOpen) return null;
@@ -205,10 +216,10 @@ export function ExchangeSheet({ isOpen, onClose }: ExchangeSheetProps) {
               {updatedAt && (
                 <span className="text-[10px] text-gray-400">{isError ? "⚠️ " : ""}{updatedAt}</span>
               )}
-              <button onClick={() => fetchRate(true)} className="p-1.5 rounded-full hover:bg-gray-100 transition-colors" aria-label="새로고침">
+              <button onClick={() => fetchRate(true)} disabled={isLoading} className="p-1.5 rounded-full hover:bg-gray-100 transition-colors" aria-label="새로고침">
                 <RefreshCw className={`w-3.5 h-3.5 text-gray-400 ${isLoading ? "animate-spin" : ""}`} />
               </button>
-              <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 transition-colors">
+              <button onClick={onClose} aria-label="환율 닫기" className="p-1.5 rounded-full hover:bg-gray-100 transition-colors">
                 <X className="w-4 h-4 text-gray-500" />
               </button>
             </div>
@@ -233,6 +244,9 @@ export function ExchangeSheet({ isOpen, onClose }: ExchangeSheetProps) {
                   <span className="text-gray-400 font-semibold text-sm shrink-0">¥</span>
                   <input
                     type="number"
+                    min="0"
+                    step="any"
+                    aria-label="위안 금액"
                     inputMode="decimal"
                     value={cnyInput}
                     onChange={(e) => handleCnyChange(e.target.value)}
@@ -245,6 +259,7 @@ export function ExchangeSheet({ isOpen, onClose }: ExchangeSheetProps) {
                   <span className="text-gray-400 font-semibold text-sm shrink-0">₩</span>
                   <input
                     type="text"
+                    aria-label="원화 금액"
                     inputMode="numeric"
                     value={krwInput}
                     onChange={(e) => handleKrwChange(e.target.value)}

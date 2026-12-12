@@ -3,6 +3,7 @@
 import { Copy, Map, MapPin, Send } from "lucide-react";
 import type { Place } from "@/data/places";
 import { openAmap } from "@/lib/amap";
+import { getPlaceShareUrl } from "@/lib/travel";
 import { CATEGORY_COLOR, CATEGORY_LABEL, CATEGORY_EMOJI } from "@/lib/utils";
 import type { ToastData } from "@/components/Toast";
 
@@ -23,7 +24,7 @@ export default function PlaceCard({ place, onCopied, onClick, isHighlighted }: P
       await navigator.clipboard.writeText(copyPayload);
       onCopied?.({ label: place.nameKo, message: "주소 복사 완료!" });
     } catch {
-      onCopied?.({ message: "클립보드 복사에 실패했습니다." });
+      onCopied?.({ message: "클립보드 복사에 실패했습니다.", kind: "error" });
     }
   }
 
@@ -34,16 +35,22 @@ export default function PlaceCard({ place, onCopied, onClick, isHighlighted }: P
 
   async function handleShare(e: React.MouseEvent) {
     e.stopPropagation();
-    const url = `${window.location.origin}/places?place=${place.id}`;
+    const url = getPlaceShareUrl(place.id);
     const shareData = {
       title: place.nameKo,
       text: `${place.nameKo} (${place.nameZh})${place.addressZh ? `\n📍 ${place.addressZh}` : ""}`,
       url,
     };
     try {
-      await navigator.share(shareData);
-    } catch {
-      // 사용자가 공유 취소하거나 미지원 환경
+      if (typeof navigator.share === "function") {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(url);
+        onCopied?.({ label: place.nameKo, message: "공유 링크를 복사했어요." });
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      onCopied?.({ message: "공유하지 못했어요. 잠시 후 다시 시도해 주세요.", kind: "error" });
     }
   }
 
