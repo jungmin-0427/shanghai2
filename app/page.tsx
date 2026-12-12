@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/AppLink";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import CategoryTabs from "@/components/CategoryTabs";
