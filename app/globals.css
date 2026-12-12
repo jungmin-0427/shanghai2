@@ -13,6 +13,14 @@
 :root {
   --background: #f8f8f8;
   --foreground: #171717;
+  --app-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Toss's Android host already places this non-fullscreen WebView above the
+   system navigation bar. Android's CSS env() can still report that bar's
+   height, so adding it again leaves an empty strip below fixed controls. */
+html.is-toss-android {
+  --app-safe-bottom: 0px;
 }
 
 body {
@@ -31,7 +39,7 @@ body {
 }
 
 .safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--app-safe-bottom);
 }
 
 @keyframes slide-up {

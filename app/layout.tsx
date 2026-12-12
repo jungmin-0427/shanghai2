@@ -67,6 +67,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               try {
+                if (${process.env.NEXT_PUBLIC_TOSS_BUILD === "1"} && /Android/i.test(navigator.userAgent)) {
+                  document.documentElement.classList.add('is-toss-android');
+                }
                 if (/ShanghaikokApp\\/Android/i.test(navigator.userAgent)) {
                   document.documentElement.classList.add('is-android-app');
                 }
