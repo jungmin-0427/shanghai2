@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl } from "../lib/travel.ts";
-import { filterPlaces } from "../lib/utils.ts";
+import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl, getTossPlaceId, resolveSharedPlace } from "../lib/travel.ts";
+import { filterPlaces, sortByPopularity } from "../lib/utils.ts";
+import { getAmapUrl } from "../lib/amap.ts";
 import { places } from "../data/places.ts";
 
 test("Shanghai calendar uses the destination timezone near midnight", () => {
@@ -37,6 +38,49 @@ test("shared links use a public host and encode the place identifier", () => {
   assert.equal(url.pathname, "/places");
   assert.equal(url.searchParams.get("place"), "l1&foo=bar");
   assert.equal(url.searchParams.has("foo"), false);
+});
+
+test("Toss share links target the mini-app and retain the place ID", () => {
+  const id = "l1&foo=bar";
+  const url = new URL(getPlaceShareUrl(id, true));
+  assert.equal(url.protocol, "intoss:");
+  assert.equal(url.hostname, "shanghaikok");
+  assert.equal(url.pathname, "");
+  assert.deepEqual([...url.searchParams], [["place", id]]);
+  assert.equal(getTossPlaceId(url.toString()), id);
+  assert.equal(getTossPlaceId("intoss-private://shanghaikok?_deploymentId=test&place=l1"), "l1");
+  assert.equal(getTossPlaceId("intoss://another-app?place=l1"), null);
+  assert.equal(getTossPlaceId(getPlaceShareUrl("l1")), null);
+  assert.equal(getTossPlaceId("invalid URL"), null);
+});
+
+test("links shared from a private Toss test stay on the same test deployment", () => {
+  const initialUrl = "intoss-private://shanghaikok?_deploymentId=test&host=web&place=old";
+  const url = new URL(getPlaceShareUrl("r1", true, initialUrl));
+  assert.equal(url.protocol, "intoss-private:");
+  assert.deepEqual([...url.searchParams], [["_deploymentId", "test"], ["host", "web"], ["place", "r1"]]);
+});
+
+test("shared place lookup distinguishes missing, blank and valid IDs from normal browsing", () => {
+  assert.deepEqual(resolveSharedPlace(places, null), { status: "none" });
+  for (const id of ["", "l9999", "l1&foo=bar"]) {
+    assert.deepEqual(resolveSharedPlace(places, id), { status: "missing" });
+  }
+  const place = places.find(({ id }) => id === "l1");
+  assert.ok(place);
+  assert.deepEqual(resolveSharedPlace(places, "l1"), { status: "found", place });
+});
+
+test("top 20 places open distinct AMap POIs and request native handoff", () => {
+  const popular = sortByPopularity(places).slice(0, 20);
+  assert.equal(new Set(popular.map(({ amapPoiId }) => amapPoiId)).size, 20);
+  for (const place of popular) {
+    assert.match(place.amapPoiId ?? "", /^[A-Z0-9]{10}$/);
+    const url = new URL(getAmapUrl(place, true));
+    assert.equal(url.pathname, "/poidetail");
+    assert.equal(url.searchParams.get("poiid"), place.amapPoiId);
+    assert.equal(url.searchParams.get("callnative"), "1");
+  }
 });
 
 test("all listed places have unique identifiers and a Chinese address", () => {

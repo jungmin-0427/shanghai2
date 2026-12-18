@@ -1,49 +1,73 @@
 "use client";
 
-import { Copy, Map, MapPin, Send } from "lucide-react";
+import { useState } from "react";
+import { Copy, Map, MapPin, ScanText, Send } from "lucide-react";
 import type { Place } from "@/data/places";
 import { openAmap } from "@/lib/amap";
 import { getPlaceShareUrl } from "@/lib/travel";
 import { CATEGORY_COLOR, CATEGORY_LABEL, CATEGORY_EMOJI } from "@/lib/utils";
 import type { ToastData } from "@/components/Toast";
+import PlaceAddressDialog from "@/components/PlaceAddressDialog";
+
+const isToss = process.env.NEXT_PUBLIC_TOSS_BUILD === "1";
 
 interface PlaceCardProps {
   place: Place;
   onCopied?: (data: ToastData) => void;
   onClick?: () => void;
-  isHighlighted?: boolean;
 }
 
-export default function PlaceCard({ place, onCopied, onClick, isHighlighted }: PlaceCardProps) {
+export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) {
+  const [addressDialog, setAddressDialog] = useState<{ notice?: string; status?: string } | null>(null);
   const addressText = place.addressZh?.trim() || "주소 정보 없음";
   const copyPayload = place.addressZh?.trim() || `${place.nameZh} 上海市`;
 
-  async function handleCopy(e: React.MouseEvent) {
-    e.stopPropagation();
+  async function copyAddress(fromDialog: boolean) {
     try {
-      await navigator.clipboard.writeText(copyPayload);
-      onCopied?.({ label: place.nameKo, message: "주소 복사 완료!" });
+      const text = fromDialog
+        ? [place.nameZh, place.addressZh?.trim()].filter(Boolean).join("\n")
+        : copyPayload;
+      if (isToss) {
+        const { Clipboard } = await import("@apps-in-toss/web-framework");
+        await Clipboard.setText(text);
+      } else {
+        await navigator.clipboard.writeText(text);
+      }
+      if (fromDialog) {
+        setAddressDialog((current) => current && { ...current, status: "복사했어요." });
+      } else {
+        onCopied?.({ label: place.nameKo, message: "주소 복사 완료!" });
+      }
     } catch {
-      onCopied?.({ message: "클립보드 복사에 실패했습니다.", kind: "error" });
+      const status = "복사하지 못했어요. 이 화면을 보여주거나 텍스트를 길게 눌러 복사해 주세요.";
+      setAddressDialog((current) => fromDialog && !current ? null : { ...current, status });
     }
   }
 
-  function handleAmap(e: React.MouseEvent) {
+  async function handleAmap(e: React.MouseEvent) {
     e.stopPropagation();
-    openAmap(place);
+    try {
+      await openAmap(place);
+    } catch {
+      setAddressDialog({ notice: "고덕지도를 열 수 없어요. 아래 주소를 보여주거나 복사해 주세요." });
+    }
   }
 
   async function handleShare(e: React.MouseEvent) {
     e.stopPropagation();
-    const url = getPlaceShareUrl(place.id);
-    const shareData = {
-      title: place.nameKo,
-      text: `${place.nameKo} (${place.nameZh})${place.addressZh ? `\n📍 ${place.addressZh}` : ""}`,
-      url,
-    };
+    const text = `${place.nameKo} (${place.nameZh})${place.addressZh ? `\n📍 ${place.addressZh}` : ""}`;
     try {
+      if (isToss) {
+        const { Environment, Share } = await import("@apps-in-toss/web-framework");
+        const path = getPlaceShareUrl(place.id, true, Environment.initialURL);
+        const link = await Share.createLink({ path });
+        await Share.sendMessage({ message: `${text}\n${link}` });
+        return;
+      }
+
+      const url = getPlaceShareUrl(place.id);
       if (typeof navigator.share === "function") {
-        await navigator.share(shareData);
+        await navigator.share({ title: place.nameKo, text, url });
       } else {
         await navigator.clipboard.writeText(url);
         onCopied?.({ label: place.nameKo, message: "공유 링크를 복사했어요." });
@@ -58,9 +82,7 @@ export default function PlaceCard({ place, onCopied, onClick, isHighlighted }: P
     <div
       id={place.id}
       onClick={onClick}
-      className={`bg-white rounded-2xl p-4 shadow-sm border active:scale-[0.99] transition-all cursor-pointer hover:shadow-md ${
-        isHighlighted ? "border-red-300 ring-2 ring-red-200 ring-offset-1" : "border-gray-100"
-      }`}
+      className={`rounded-2xl border border-gray-100 bg-white p-4 shadow-sm ${onClick ? "cursor-pointer transition-shadow hover:shadow-md" : ""}`}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 flex-wrap">
@@ -99,7 +121,10 @@ export default function PlaceCard({ place, onCopied, onClick, isHighlighted }: P
 
       <div className="flex gap-2">
         <button
-          onClick={handleCopy}
+          onClick={(e) => {
+            e.stopPropagation();
+            void copyAddress(false);
+          }}
           className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-red-50 text-red-400 hover:bg-red-100 active:bg-red-100"
         >
           <Copy className="w-4 h-4" />
@@ -113,6 +138,28 @@ export default function PlaceCard({ place, onCopied, onClick, isHighlighted }: P
           고덕지도 열기
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          setAddressDialog({});
+        }}
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 active:bg-gray-100"
+      >
+        <ScanText className="size-4" aria-hidden="true" />
+        기사님께 보여주기
+      </button>
+
+      {addressDialog && (
+        <PlaceAddressDialog
+          place={place}
+          notice={addressDialog.notice}
+          status={addressDialog.status}
+          onCopy={() => copyAddress(true)}
+          onClose={() => setAddressDialog(null)}
+        />
+      )}
     </div>
   );
 }

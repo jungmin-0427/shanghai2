@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import ImageAreaMap from "@/components/ImageAreaMap";
@@ -8,40 +8,51 @@ import PlaceCard from "@/components/PlaceCard";
 import Toast, { type ToastData } from "@/components/Toast";
 import { places, AREAS } from "@/data/places";
 import type { Category, Area } from "@/data/places";
-import { filterPlaces, sortByPopularity } from "@/lib/utils";
+import { CATEGORY_LABEL, filterPlaces, sortByPopularity } from "@/lib/utils";
+import { resolveSharedPlace } from "@/lib/travel";
 
-function PlacesContent() {
-  const [category, setCategory] = useState<Category | "all">("all");
-  const [area, setArea] = useState<Area | "all">("all");
+function subscribeToLocation(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+function PlacesContent({ search }: { search: string }) {
+  const params = new URLSearchParams(search);
+  const areaParam = params.get("area");
+  const categoryParam = params.get("category");
+  const areaFilter = AREAS.find(({ value }) => value === areaParam)?.value ?? "all";
+  const category = categoryParam && Object.hasOwn(CATEGORY_LABEL, categoryParam) ? categoryParam as Category : "all";
+  const sharedPlace = resolveSharedPlace(places, params.get("place"));
+  const [areaOverride, setArea] = useState<Area | "all" | null>(null);
+  const area = areaOverride ?? areaFilter;
   const [areasExpanded, setAreasExpanded] = useState(false);
   const [toast, setToast] = useState<ToastData | null>(null);
-  const [highlightId, setHighlightId] = useState<string | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    const placeParam = searchParams.get("place");
-    if (placeParam) {
-      setCategory("all");
-      setArea("all");
-      setHighlightId(placeParam);
-      setTimeout(() => {
-        document.getElementById(placeParam)?.scrollIntoView({ behavior: "smooth", block: "center" });
-        setTimeout(() => setHighlightId(null), 3000);
-      }, 100);
-      return;
-    }
-    const areaParam = searchParams.get("area") as Area | null;
-    if (areaParam) setArea(areaParam);
-    const categoryParam = searchParams.get("category") as Category | null;
-    if (categoryParam) setCategory(categoryParam);
-  }, []);
 
   function handleMapSelect(value: Area | "all") {
     setArea(value);
     setTimeout(() => {
       resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 50);
+  }
+
+  if (sharedPlace.status !== "none") {
+    return (
+      <main className="min-h-dvh bg-stone-50 px-4 pb-24 pt-16">
+        <h1 className="mb-3 text-lg font-bold text-gray-900">공유 장소</h1>
+        {sharedPlace.status === "found" ? (
+          <PlaceCard place={sharedPlace.place} onCopied={setToast} />
+        ) : (
+          <p role="alert" className="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-700">
+            공유된 장소를 찾을 수 없어요.
+          </p>
+        )}
+        <a href="/places" className="mt-4 block rounded-xl border border-red-200 bg-white px-4 py-3 text-center text-sm font-semibold text-red-700">
+          장소 탐색하기
+        </a>
+        {toast && <Toast data={toast} onClose={() => setToast(null)} />}
+      </main>
+    );
   }
 
   const filtered = sortByPopularity(filterPlaces(places, { query: "", category, area }));
@@ -131,7 +142,6 @@ function PlacesContent() {
                 key={place.id}
                 place={place}
                 onCopied={setToast}
-                isHighlighted={highlightId === place.id}
               />
             ))}
           </div>
@@ -144,5 +154,6 @@ function PlacesContent() {
 }
 
 export default function PlacesPage() {
-  return <PlacesContent />;
+  const search = useSyncExternalStore(subscribeToLocation, () => window.location.search, () => "");
+  return <PlacesContent key={search} search={search} />;
 }

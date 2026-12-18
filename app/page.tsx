@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "@/components/AppLink";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
@@ -11,6 +11,7 @@ import Toast, { type ToastData } from "@/components/Toast";
 import { places } from "@/data/places";
 import type { Category } from "@/data/places";
 import { filterPlaces, sortByPopularity } from "@/lib/utils";
+import { getTossPlaceId } from "@/lib/travel";
 
 const popularPlaces = sortByPopularity(places).slice(0, 6);
 
@@ -18,6 +19,34 @@ export default function HomePage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "all">("all");
   const [toast, setToast] = useState<ToastData | null>(null);
+
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_TOSS_BUILD !== "1") return;
+
+    let active = true;
+    async function openSharedPlace() {
+      let id = new URLSearchParams(window.location.search).get("place");
+      try {
+        const { Environment } = await import("@apps-in-toss/web-framework");
+        if (!active) return;
+        const initialUrl = Environment.initialURL;
+        if (sessionStorage.getItem("opened-place-url") !== initialUrl) {
+          const initialId = getTossPlaceId(initialUrl);
+          id ??= initialId;
+          if (initialId !== null) sessionStorage.setItem("opened-place-url", initialUrl);
+        }
+      } catch {
+        // The web query can still be used without the native bridge.
+      }
+
+      if (active && id !== null) {
+        window.location.replace(`/places?${new URLSearchParams({ place: id })}`);
+      }
+    }
+
+    void openSharedPlace();
+    return () => { active = false; };
+  }, []);
 
   // 검색어·카테고리 필터 적용 시 전체 데이터에서 검색, 아닐 때는 인기 상위 6개
   const isFiltering = query.trim() !== "" || category !== "all";
