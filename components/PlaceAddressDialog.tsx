@@ -4,19 +4,32 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, Download, X } from "lucide-react";
 import type { Place } from "@/data/places";
 import { saveAddressImage } from "@/lib/addressImage";
+import { ADDRESS_COPY_ERROR, copyPlaceText } from "@/lib/placeClipboard";
+import { trackRetention, type RetentionSurface } from "@/lib/retentionEvents";
 
 interface Props {
   place: Place;
   notice?: string;
   status?: string;
-  onCopy: () => void;
+  surface?: RetentionSurface;
   onClose: () => void;
 }
 
-export default function PlaceAddressDialog({ place, notice, status, onCopy, onClose }: Props) {
+export default function PlaceAddressDialog({ place, notice, status, surface, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [saving, setSaving] = useState(false);
   const [imageStatus, setImageStatus] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+
+  async function copyAddress() {
+    try {
+      await copyPlaceText([place.nameZh, place.addressZh?.trim()].filter(Boolean).join("\n"));
+      setCopyStatus("복사했어요.");
+      if (surface === "home_shortcut" || surface === "saved_list") trackRetention("saved_place_address_copy", surface);
+    } catch {
+      setCopyStatus(ADDRESS_COPY_ERROR);
+    }
+  }
 
   async function saveImage() {
     setSaving(true);
@@ -63,13 +76,13 @@ export default function PlaceAddressDialog({ place, notice, status, onCopy, onCl
       </div>
       <button
         type="button"
-        onClick={onCopy}
+        onClick={copyAddress}
         className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-700"
       >
         <Copy className="size-4" aria-hidden="true" />
         장소명·주소 복사
       </button>
-      {status && <p role="status" className="mt-3 text-sm text-gray-700">{status}</p>}
+      {(copyStatus || status) && <p role="status" className="mt-3 text-sm text-gray-700">{copyStatus || status}</p>}
       {place.category === "hotel" && place.addressZh?.trim() && (
         <button
           type="button"

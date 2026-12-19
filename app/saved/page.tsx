@@ -9,11 +9,26 @@ import Toast, { type ToastData } from "@/components/Toast";
 import { places } from "@/data/places";
 
 const placesById = new Map(places.map((place) => [place.id, place]));
+const shortcutHintKey = "shanghaikok:home-shortcut-hint-shown";
+
+async function consumeShortcutHint() {
+  if (process.env.NEXT_PUBLIC_TOSS_BUILD !== "1") return false;
+  try {
+    const { Environment, Storage } = await import("@apps-in-toss/web-framework");
+    if (!Environment.isMinVersionSupported({ android: "5.246.0", ios: "5.246.0" })) return false;
+    if (await Storage.getItem(shortcutHintKey)) return false;
+    await Storage.setItem(shortcutHintKey, "1");
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export default function SavedPlacesPage() {
   const { state, reload, setPinnedHotel } = useSavedPlaces();
   const [toast, setToast] = useState<ToastData | null>(null);
   const [pinning, setPinning] = useState(false);
+  const [showShortcutHint, setShowShortcutHint] = useState(false);
   const savedPlaces = state.status === "ready"
     ? state.ids.map((id) => placesById.get(id)).filter((place) => place !== undefined)
     : [];
@@ -26,6 +41,8 @@ export default function SavedPlacesPage() {
     try {
       await setPinnedHotel(id);
       setToast({ message: id ? "숙소를 상단에 고정했어요." : "숙소 고정을 해제했어요." });
+      if (id === null) setShowShortcutHint(false);
+      else if (await consumeShortcutHint()) setShowShortcutHint(true);
     } catch {
       setToast({ message: "숙소 고정을 변경하지 못했어요.", kind: "error" });
     } finally {
@@ -60,13 +77,19 @@ export default function SavedPlacesPage() {
                   고정 해제
                 </button>
               </div>
-              <PlaceCard place={pinnedHotel} onCopied={setToast} />
+              {showShortcutHint && (
+                <div className="mb-2 rounded-xl bg-white px-3 py-2 text-sm text-gray-700">
+                  <p>여행 중 빠르게 다시 열려면 토스 상단 <strong>더보기 → 홈 화면에 추가하기</strong>를 눌러 보세요.</p>
+                  <button type="button" onClick={() => setShowShortcutHint(false)} className="mt-1 min-h-9 px-1 font-semibold text-red-800">닫기</button>
+                </div>
+              )}
+              <PlaceCard place={pinnedHotel} onCopied={setToast} surface="saved_list" />
             </section>
           )}
           <div className="flex flex-col gap-3">
             {savedPlaces.filter((place) => place.id !== pinnedHotel?.id).map((place) => (
               <div key={place.id}>
-                <PlaceCard place={place} onCopied={setToast} />
+                <PlaceCard place={place} onCopied={setToast} surface="saved_list" />
                 {place.category === "hotel" && (
                   <button
                     type="button"

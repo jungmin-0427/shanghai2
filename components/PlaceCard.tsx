@@ -10,6 +10,8 @@ import { CATEGORY_COLOR, CATEGORY_LABEL, CATEGORY_EMOJI } from "@/lib/utils";
 import type { ToastData } from "@/components/Toast";
 import PlaceAddressDialog from "@/components/PlaceAddressDialog";
 import { useSavedPlaces } from "@/components/SavedPlacesProvider";
+import { ADDRESS_COPY_ERROR, copyPlaceText } from "@/lib/placeClipboard";
+import { trackRetention, type RetentionSurface } from "@/lib/retentionEvents";
 
 const isToss = process.env.NEXT_PUBLIC_TOSS_BUILD === "1";
 
@@ -17,9 +19,10 @@ interface PlaceCardProps {
   place: Place;
   onCopied?: (data: ToastData) => void;
   onClick?: () => void;
+  surface?: RetentionSurface;
 }
 
-export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) {
+export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCardProps) {
   const [addressDialog, setAddressDialog] = useState<{ notice?: string; status?: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const { state: savedPlaces, setSaved } = useSavedPlaces();
@@ -33,6 +36,9 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
     setSaving(true);
     try {
       await setSaved(place.id, !isSaved);
+      if (!isSaved && (surface === "course" || surface === "shared_course")) {
+        trackRetention("course_place_saved", surface);
+      }
       onCopied?.({ label: place.nameKo, message: isSaved ? "저장을 해제했어요." : "내 장소에 저장했어요." });
     } catch {
       onCopied?.({ message: "저장 상태를 바꾸지 못했어요.", kind: "error" });
@@ -41,25 +47,16 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
     }
   }
 
-  async function copyAddress(fromDialog: boolean) {
+  async function copyAddress() {
     try {
-      const text = fromDialog
-        ? [place.nameZh, place.addressZh?.trim()].filter(Boolean).join("\n")
-        : copyPayload;
-      if (isToss) {
-        const { Clipboard } = await import("@apps-in-toss/web-framework");
-        await Clipboard.setText(text);
-      } else {
-        await navigator.clipboard.writeText(text);
+      await copyPlaceText(copyPayload);
+      if (surface === "saved_list") {
+        trackRetention("saved_place_open", surface);
+        trackRetention("saved_place_address_copy", surface);
       }
-      if (fromDialog) {
-        setAddressDialog((current) => current && { ...current, status: "복사했어요." });
-      } else {
-        onCopied?.({ label: place.nameKo, message: "주소 복사 완료!" });
-      }
+      onCopied?.({ label: place.nameKo, message: "주소 복사 완료!" });
     } catch {
-      const status = "복사하지 못했어요. 이 화면을 보여주거나 텍스트를 길게 눌러 복사해 주세요.";
-      setAddressDialog((current) => fromDialog && !current ? null : { ...current, status });
+      setAddressDialog({ status: ADDRESS_COPY_ERROR });
     }
   }
 
@@ -67,6 +64,10 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
     e.stopPropagation();
     try {
       await openAmap(place);
+      if (surface === "saved_list") {
+        trackRetention("saved_place_open", surface);
+        trackRetention("saved_place_map_open", surface);
+      }
     } catch {
       setAddressDialog({ notice: "고덕지도를 열 수 없어요. 아래 주소를 보여주거나 복사해 주세요." });
     }
@@ -171,7 +172,7 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
         <button
           onClick={(e) => {
             e.stopPropagation();
-            void copyAddress(false);
+            void copyAddress();
           }}
           className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-red-50 text-red-400 hover:bg-red-100 active:bg-red-100"
         >
@@ -191,6 +192,7 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
         type="button"
         onClick={(e) => {
           e.stopPropagation();
+          if (surface === "saved_list") trackRetention("saved_place_open", surface);
           setAddressDialog({});
         }}
         className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 active:bg-gray-100"
@@ -204,7 +206,7 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
           place={place}
           notice={addressDialog.notice}
           status={addressDialog.status}
-          onCopy={() => copyAddress(true)}
+          surface={surface}
           onClose={() => setAddressDialog(null)}
         />
       )}

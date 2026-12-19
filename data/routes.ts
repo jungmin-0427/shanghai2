@@ -1,6 +1,6 @@
 type Stop = { placeId: string; walkFromPrevious?: string };
 
-type WalkingRoute = {
+export type WalkingRoute = {
   id: string;
   title: string;
   description: string;

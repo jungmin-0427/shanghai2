@@ -7,11 +7,12 @@ import { ChevronRight } from "lucide-react";
 import CategoryTabs from "@/components/CategoryTabs";
 import HeroBanner from "@/components/HeroBanner";
 import PlaceCard from "@/components/PlaceCard";
+import SavedPlaceShortcut from "@/components/SavedPlaceShortcut";
 import Toast, { type ToastData } from "@/components/Toast";
 import { places } from "@/data/places";
 import type { Category } from "@/data/places";
 import { filterPlaces, sortByPopularity } from "@/lib/utils";
-import { getTossPlaceId } from "@/lib/travel";
+import { getSharedEntryPath, getTossSharedEntryPath } from "@/lib/travel";
 
 const popularPlaces = sortByPopularity(places).slice(0, 6);
 
@@ -24,27 +25,25 @@ export default function HomePage() {
     if (process.env.NEXT_PUBLIC_TOSS_BUILD !== "1") return;
 
     let active = true;
-    async function openSharedPlace() {
-      let id = new URLSearchParams(window.location.search).get("place");
+    async function openSharedEntry() {
+      let path = getSharedEntryPath(new URLSearchParams(window.location.search));
       try {
         const { Environment } = await import("@apps-in-toss/web-framework");
         if (!active) return;
         const initialUrl = Environment.initialURL;
         if (sessionStorage.getItem("opened-place-url") !== initialUrl) {
-          const initialId = getTossPlaceId(initialUrl);
-          id ??= initialId;
-          if (initialId !== null) sessionStorage.setItem("opened-place-url", initialUrl);
+          const initialPath = getTossSharedEntryPath(initialUrl);
+          path ??= initialPath;
+          if (initialPath !== null) sessionStorage.setItem("opened-place-url", initialUrl);
         }
       } catch {
         // The web query can still be used without the native bridge.
       }
 
-      if (active && id !== null) {
-        window.location.replace(`/places?${new URLSearchParams({ place: id })}`);
-      }
+      if (active && path !== null) window.location.replace(path);
     }
 
-    void openSharedPlace();
+    void openSharedEntry();
     return () => { active = false; };
   }, []);
 
@@ -56,6 +55,7 @@ export default function HomePage() {
 
   return (
     <main className="pt-12 pb-24 bg-stone-50">
+      {!isFiltering && <SavedPlaceShortcut />}
       {/* Hero Banner + 검색창 */}
       <HeroBanner searchValue={query} onSearchChange={setQuery} />
 
@@ -123,7 +123,7 @@ export default function HomePage() {
         </Link>
       </footer>
 
-{toast && <Toast data={toast} onClose={() => setToast(null)} />}
+      {toast && <Toast data={toast} onClose={() => setToast(null)} />}
     </main>
   );
 }

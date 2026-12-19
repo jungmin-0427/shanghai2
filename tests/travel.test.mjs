@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl, getTossPlaceId, resolveSharedPlace } from "../lib/travel.ts";
+import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl, getTossPlaceId, resolveSharedPlace, getRouteShareUrl, getTossSharedEntryPath } from "../lib/travel.ts";
 import { filterPlaces, sortByPopularity } from "../lib/utils.ts";
 import { getAmapUrl } from "../lib/amap.ts";
-import { readSavedPlaces, updateSavedPlaceIds, changeSavedPlace, changePinnedHotel } from "../lib/savedPlaces.ts";
+import { readSavedPlaces, updateSavedPlaceIds, changeSavedPlace, changePinnedHotel, getSavedPlaceShortcut } from "../lib/savedPlaces.ts";
 import { wrapAddressText } from "../lib/addressImage.ts";
 import { places } from "../data/places.ts";
 import { PLACE_CHECKED_ON, placeChecks } from "../data/placeChecks.ts";
@@ -65,6 +65,18 @@ test("links shared from a private Toss test stay on the same test deployment", (
   assert.deepEqual([...url.searchParams], [["_deploymentId", "test"], ["host", "web"], ["place", "r1"]]);
 });
 
+test("the pilot course opens directly from web, public Toss and private Toss links", () => {
+  const landingPath = "/routes/old-town-bund?from=share";
+  assert.equal(getRouteShareUrl(), `https://shanghaikok.vercel.app${landingPath}`);
+  assert.equal(getTossSharedEntryPath(getRouteShareUrl(true)), landingPath);
+  const privateUrl = getRouteShareUrl(true, "intoss-private://shanghaikok?_deploymentId=test&host=web&place=old");
+  assert.equal(privateUrl, "intoss-private://shanghaikok?_deploymentId=test&host=web&route=old-town-bund");
+  assert.equal(getTossSharedEntryPath(privateUrl), landingPath);
+  assert.equal(getTossSharedEntryPath("intoss://shanghaikok?route=unknown"), "/routes");
+  assert.equal(getTossSharedEntryPath("intoss://another-app?route=old-town-bund"), null);
+  assert.equal(getTossSharedEntryPath("intoss://shanghaikok?route=old-town-bund&place=r1%26extra"), "/places?place=r1%26extra");
+});
+
 test("shared place lookup distinguishes missing, blank and valid IDs from normal browsing", () => {
   assert.deepEqual(resolveSharedPlace(places, null), { status: "none" });
   for (const id of ["", "l9999", "l1&foo=bar"]) {
@@ -110,6 +122,15 @@ test("saved places keep most recently saved first and tolerate duplicate or malf
   assert.deepEqual(updateSavedPlaceIds(saved.ids, "h1", true), ["l1", "h1"]);
   assert.deepEqual(updateSavedPlaceIds(saved.ids, "r1", true), ["r1", "l1", "h1"]);
   assert.deepEqual(updateSavedPlaceIds(saved.ids, "l1", false), ["h1"]);
+});
+
+test("the home shortcut prefers a pinned hotel and skips unavailable saved places", () => {
+  const byId = new Map(places.map((place) => [place.id, place]));
+  const saved = readSavedPlaces('["missing","l1","h1"]');
+  assert.deepEqual(getSavedPlaceShortcut(saved, byId), { place: byId.get("l1"), pinned: false });
+  assert.deepEqual(getSavedPlaceShortcut(changePinnedHotel(saved, "h1"), byId), { place: byId.get("h1"), pinned: true });
+  assert.deepEqual(getSavedPlaceShortcut(changePinnedHotel(saved, "l1"), byId), { place: byId.get("l1"), pinned: false });
+  assert.equal(getSavedPlaceShortcut(readSavedPlaces('["missing"]'), byId), null);
 });
 
 test("search ranks exact aliases above region matches and supports mixed terms", () => {

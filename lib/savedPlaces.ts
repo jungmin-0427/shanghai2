@@ -2,6 +2,20 @@ export const SAVED_PLACES_KEY = "shanghaikok:saved-places";
 
 export type SavedPlaces = { ids: string[]; pinnedHotelId: string | null };
 
+export function getSavedPlaceShortcut<T extends { category: string }>(
+  saved: SavedPlaces,
+  placesById: ReadonlyMap<string, T>,
+) {
+  const pinned = saved.pinnedHotelId ? placesById.get(saved.pinnedHotelId) : undefined;
+  if (pinned?.category === "hotel") return { place: pinned, pinned: true };
+
+  for (const id of saved.ids) {
+    const place = placesById.get(id);
+    if (place) return { place, pinned: false };
+  }
+  return null;
+}
+
 export function updateSavedPlaceIds(ids: string[], id: string, saved: boolean): string[] {
   if (!saved) return ids.filter((savedId) => savedId !== id);
   if (ids.includes(id)) return ids;

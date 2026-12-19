@@ -18,6 +18,10 @@ export function isValidRate(rate: unknown): rate is number {
 }
 
 export const TOSS_APP_NAME = "shanghaikok";
+export const WEB_ORIGIN = "https://shanghaikok.vercel.app";
+export const PILOT_ROUTE_ID = "old-town-bund";
+export const PILOT_ROUTE_PATH = `/routes/${PILOT_ROUTE_ID}`;
+export const PILOT_ROUTE_OG_IMAGE = `${WEB_ORIGIN}/old-town-bund-share.png`;
 
 function parseTossUrl(initialUrl: string): URL | null {
   try {
@@ -29,16 +33,28 @@ function parseTossUrl(initialUrl: string): URL | null {
   return null;
 }
 
-export function getPlaceShareUrl(id: string, isToss = false, initialUrl = ""): string {
-  const initial = isToss && initialUrl ? parseTossUrl(initialUrl) : null;
+function getTossShareUrl(initialUrl: string): URL {
+  const initial = parseTossUrl(initialUrl);
   const deploymentId = initial?.protocol === "intoss-private:" ? initial.searchParams.get("_deploymentId") : null;
-  const url = new URL(isToss ? `intoss${deploymentId ? "-private" : ""}://${TOSS_APP_NAME}` : "https://shanghaikok.vercel.app/places");
+  const url = new URL(`intoss${deploymentId ? "-private" : ""}://${TOSS_APP_NAME}`);
   if (deploymentId) {
     url.searchParams.set("_deploymentId", deploymentId);
     const host = initial?.searchParams.get("host");
     if (host) url.searchParams.set("host", host);
   }
+  return url;
+}
+
+export function getPlaceShareUrl(id: string, isToss = false, initialUrl = ""): string {
+  const url = isToss ? getTossShareUrl(initialUrl) : new URL("/places", WEB_ORIGIN);
   url.searchParams.set("place", id);
+  return url.toString();
+}
+
+export function getRouteShareUrl(isToss = false, initialUrl = ""): string {
+  const url = isToss ? getTossShareUrl(initialUrl) : new URL(PILOT_ROUTE_PATH, WEB_ORIGIN);
+  if (isToss) url.searchParams.set("route", PILOT_ROUTE_ID);
+  else url.searchParams.set("from", "share");
   return url.toString();
 }
 
@@ -46,6 +62,18 @@ export function getTossPlaceId(initialUrl: string): string | null {
   return parseTossUrl(initialUrl)?.searchParams.get("place") ?? null;
 }
 
+export function getSharedEntryPath(params: URLSearchParams): string | null {
+  const place = params.get("place");
+  if (place !== null) return `/places?${new URLSearchParams({ place })}`;
+  const route = params.get("route");
+  if (route === null) return null;
+  return route === PILOT_ROUTE_ID ? `${PILOT_ROUTE_PATH}?from=share` : "/routes";
+}
+
+export function getTossSharedEntryPath(initialUrl: string): string | null {
+  const url = parseTossUrl(initialUrl);
+  return url ? getSharedEntryPath(url.searchParams) : null;
+}
 export function resolveSharedPlace<T extends { id: string }>(
   places: readonly T[],
   id: string | null,
