@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl, getTossPlaceId, resolveSharedPlace } from "../lib/travel.ts";
 import { filterPlaces, sortByPopularity } from "../lib/utils.ts";
 import { getAmapUrl } from "../lib/amap.ts";
+import { readSavedPlaceIds, updateSavedPlaceIds } from "../lib/savedPlaces.ts";
 import { places } from "../data/places.ts";
 
 test("Shanghai calendar uses the destination timezone near midnight", () => {
@@ -86,4 +87,24 @@ test("top 20 places open distinct AMap POIs and request native handoff", () => {
 test("all listed places have unique identifiers and a Chinese address", () => {
   assert.equal(new Set(places.map((place) => place.id)).size, places.length);
   assert.ok(places.every((place) => place.nameKo && place.nameZh && place.addressZh?.trim()));
+});
+
+test("existing share IDs keep their destinations when places are added or reordered", () => {
+  const changedOrder = [{ id: "new-landmark", nameZh: "新景点" }, ...places.toReversed()];
+  for (const [id, name] of [["l1", "外滩"], ["r1", "南翔馒头店(城隍庙店)"], ["h1", "和平饭店"]]) {
+    const url = new URL(getPlaceShareUrl(id));
+    const result = resolveSharedPlace(changedOrder, url.searchParams.get("place"));
+    assert.equal(result.status, "found");
+    assert.equal(result.place.nameZh, name);
+  }
+});
+
+test("saved places keep most recently saved first and tolerate duplicate or malformed data", () => {
+  const ids = readSavedPlaceIds('["l1","h1","l1",null,12,""]');
+  assert.deepEqual(ids, ["l1", "h1"]);
+  assert.deepEqual(readSavedPlaceIds("{ malformed"), []);
+  assert.deepEqual(readSavedPlaceIds(null), []);
+  assert.deepEqual(updateSavedPlaceIds(ids, "h1", true), ["l1", "h1"]);
+  assert.deepEqual(updateSavedPlaceIds(ids, "r1", true), ["r1", "l1", "h1"]);
+  assert.deepEqual(updateSavedPlaceIds(ids, "l1", false), ["h1"]);
 });

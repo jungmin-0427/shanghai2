@@ -3,6 +3,7 @@ import Script from "next/script";
 import "./globals.css";
 import Image from "next/image";
 import BottomNav from "@/components/BottomNav";
+import SavedPlacesProvider from "@/components/SavedPlacesProvider";
 import { SerwistProvider } from "@/components/SerwistProvider";
 
 export const metadata: Metadata = {
@@ -92,7 +93,9 @@ export default function RootLayout({
               <span className="text-sm text-gray-900 tracking-tight" style={{ fontFamily: "Cocochoitoon" }}>상하이콕</span>
             </div>
           </header>
-          <div className="max-w-lg mx-auto min-h-screen relative">{children}</div>
+          <SavedPlacesProvider>
+            <div className="max-w-lg mx-auto min-h-screen relative">{children}</div>
+          </SavedPlacesProvider>
           <BottomNav />
         </SerwistProvider>
       </body>

@@ -1,7 +1,7 @@
 /**
  * 장소 데이터
- * - id는 자동 생성됩니다 (카테고리 첫글자 + 배열 내 카테고리별 순번).
- *   새 장소 추가 시 id 필드를 쓰지 마세요 — 자동으로 부여됩니다.
+ * - 장소 ID는 저장 목록과 공유 링크에 쓰이므로 기존 값을 변경하거나 재사용하지 마세요.
+ *   새 장소에는 아직 쓰지 않은 고유 ID를 지정하세요.
  * - AMap POI: 이름과 지점 주소가 고덕지도 상세 페이지 또는 Web 서비스 `place/text`와 일치할 때만 `amapPoiId`를 넣습니다.
  *   자동 조회: 루트에 `.env.local`에 `AMAP_WEB_SERVICE_KEY=` 저장 후
  *   `npm run amap:poi` → `data/amap-poi-resolved.json` 생성 → `npm run amap:poi:apply`.
@@ -48,21 +48,11 @@ export type Place = {
   popularity?: number;
 };
 
-type PlaceInput = Omit<Place, "id">;
-
-const CATEGORY_PREFIX: Record<Category, string> = {
-  landmark: "l",
-  restaurant: "r",
-  cafe: "c",
-  shopping: "s",
-  hotel: "h",
-  delivery: "d",
-};
-
 /** 정렬·필터 기준: 지도(푸시) 위에서 대략 북→남, 루자주이 등은 푸동에 귀속 */
-const rawPlaces: PlaceInput[] = [
+export const places: Place[] = [
   // --- landmark ---
   {
+    id: "l1",
     category: "landmark",
     area: "와이탄",
     nameKo: "와이탄 (외탄)",
@@ -74,6 +64,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4905,31.2396",
   },
   {
+    id: "l2",
     category: "landmark",
     area: "예원",
     nameKo: "예원",
@@ -85,6 +76,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4921,31.2272",
   },
   {
+    id: "l3",
     category: "landmark",
     area: "루자주이",
     nameKo: "동방명주 타워",
@@ -96,6 +88,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4997,31.2397",
   },
   {
+    id: "l4",
     category: "landmark",
     area: "디즈니",
     nameKo: "상하이 디즈니랜드",
@@ -107,6 +100,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.6632,31.1447",
   },
   {
+    id: "l5",
     category: "landmark",
     area: "징안사",
     nameKo: "징안사 (정안사)",
@@ -117,6 +111,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4453,31.2234",
   },
   {
+    id: "l6",
     category: "landmark",
     area: "티엔쯔팡",
     nameKo: "티엔쯔팡 (전자방)",
@@ -128,6 +123,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4706,31.2097",
   },
   {
+    id: "l7",
     category: "landmark",
     area: "신천지",
     nameKo: "신천지 (신텐디)",
@@ -139,6 +135,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4740,31.2208",
   },
   {
+    id: "l8",
     category: "landmark",
     area: "루자주이",
     nameKo: "상하이 타워",
@@ -150,6 +147,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.5050,31.2335",
   },
   {
+    id: "l9",
     category: "landmark",
     area: "신천지",
     nameKo: "대한민국 임시정부 청사",
@@ -160,6 +158,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4758,31.2195",
   },
   {
+    id: "l10",
     category: "landmark",
     area: "우캉루",
     nameKo: "우캉루",
@@ -170,6 +169,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4340,31.2110",
   },
   {
+    id: "l11",
     category: "landmark",
     area: "우캉루",
     nameKo: "우캉맨션",
@@ -180,6 +180,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4332,31.2055",
   },
   {
+    id: "l12",
     category: "landmark",
     area: "칭푸",
     nameKo: "주가각 수향마을",
@@ -190,6 +191,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.0540,31.1120",
   },
   {
+    id: "l13",
     category: "landmark",
     area: "홍차오",
     nameKo: "판롱티엔디",
@@ -199,6 +201,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.275514,31.188526",
   },
   {
+    id: "l14",
     category: "landmark",
     area: "난징동루",
     nameKo: "난징동루",
@@ -210,6 +213,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4850,31.2360",
   },
   {
+    id: "l15",
     category: "landmark",
     area: "인민광장",
     nameKo: "인민광장",
@@ -221,6 +225,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4754,31.2328",
   },
   {
+    id: "l16",
     category: "landmark",
     area: "우캉루",
     nameKo: "안푸루",
@@ -231,6 +236,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4390,31.2145",
   },
   {
+    id: "l17",
     category: "landmark",
     area: "창러루",
     nameKo: "창러루",
@@ -241,6 +247,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4530,31.2190",
   },
   {
+    id: "l18",
     category: "landmark",
     area: "세기공원",
     nameKo: "세기공원",
@@ -251,6 +258,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.5277,31.2147",
   },
   {
+    id: "l19",
     category: "landmark",
     area: "푸동국제공항",
     nameKo: "상하이 푸동 국제공항",
@@ -261,6 +269,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.8102,31.1434",
   },
   {
+    id: "l20",
     category: "landmark",
     area: "홍차오",
     nameKo: "상하이 홍차오 국제공항",
@@ -272,6 +281,7 @@ const rawPlaces: PlaceInput[] = [
 
   // --- restaurant ---
   {
+    id: "r1",
     category: "restaurant",
     area: "예원",
     nameKo: "남상탕포",
@@ -282,6 +292,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 98,
   },
   {
+    id: "r2",
     category: "restaurant",
     area: "신천지",
     nameKo: "딘타이펑 신천지점",
@@ -292,6 +303,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 95,
   },
   {
+    id: "r3",
     category: "restaurant",
     area: "와이탄",
     nameKo: "웨이스 광저우 주방",
@@ -301,6 +313,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 88,
   },
   {
+    id: "r4",
     category: "restaurant",
     area: "징안사",
     nameKo: "제시카의 부엌",
@@ -310,6 +323,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 80,
   },
   {
+    id: "r5",
     category: "restaurant",
     area: "예원",
     nameKo: "구이린 미분",
@@ -319,6 +333,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 82,
   },
   {
+    id: "r6",
     category: "restaurant",
     area: "창러루",
     nameKo: "수미야키",
@@ -328,6 +343,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 78,
   },
   {
+    id: "r7",
     category: "restaurant",
     area: "신천지",
     nameKo: "에레반 아르메니아 레스토랑",
@@ -337,6 +353,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 72,
   },
   {
+    id: "r8",
     category: "restaurant",
     area: "루자주이",
     nameKo: "진마오타워 내 레스토랑",
@@ -346,6 +363,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 85,
   },
   {
+    id: "r9",
     category: "restaurant",
     area: "티엔쯔팡",
     nameKo: "우국도 요리",
@@ -355,6 +373,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 76,
   },
   {
+    id: "r10",
     category: "restaurant",
     area: "난징동루",
     nameKo: "덕흥관",
@@ -365,6 +384,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 90,
   },
   {
+    id: "r11",
     category: "restaurant",
     area: "인민광장",
     nameKo: "라이라이샤오롱",
@@ -375,6 +395,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 93,
   },
   {
+    id: "r12",
     category: "restaurant",
     area: "난징동루",
     nameKo: "헌저우이치엔 양꼬치",
@@ -384,6 +405,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 89,
   },
   {
+    id: "r13",
     category: "restaurant",
     area: "난징동루",
     nameKo: "산동잡곡전병",
@@ -392,6 +414,7 @@ const rawPlaces: PlaceInput[] = [
     description: "난징동루·인민광장 근처에서 간단하게 즐기기 좋은 산동식 잡곡 전병(젠빙) 가게. 주문 즉시 구워 바삭하게 먹는 중국식 길거리 음식.",
   },
   {
+    id: "r14",
     category: "restaurant",
     area: "신천지",
     nameKo: "점도덕 신천지 환위후이점",
@@ -401,6 +424,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 86,
   },
   {
+    id: "r15",
     category: "restaurant",
     area: "예원",
     nameKo: "소양생전 사천중로점",
@@ -410,6 +434,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 87,
   },
   {
+    id: "r16",
     category: "restaurant",
     area: "신천지",
     nameKo: "사계민복 베이징덕",
@@ -419,6 +444,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 88,
   },
   {
+    id: "r17",
     category: "restaurant",
     area: "신천지",
     nameKo: "예성하이 신천지점",
@@ -428,6 +454,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 83,
   },
   {
+    id: "r18",
     category: "restaurant",
     area: "인민광장",
     nameKo: "좌정우원 훠궈 뉴월드시티점",
@@ -437,6 +464,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 84,
   },
   {
+    id: "r19",
     category: "restaurant",
     area: "인민광장",
     nameKo: "페이다추",
@@ -446,6 +474,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 85,
   },
   {
+    id: "r20",
     category: "restaurant",
     area: "와이탄",
     nameKo: "그랜드마더",
@@ -455,6 +484,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 81,
   },
   {
+    id: "r21",
     category: "restaurant",
     area: "인민광장",
     nameKo: "하이디라오",
@@ -464,6 +494,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 86,
   },
   {
+    id: "r22",
     category: "restaurant",
     area: "신천지",
     nameKo: "가오라오지우 마라탕",
@@ -473,6 +504,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 80,
   },
   {
+    id: "r23",
     category: "restaurant",
     area: "인민광장",
     nameKo: "주광옥 마라탕",
@@ -482,6 +514,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 82,
   },
   {
+    id: "r24",
     category: "restaurant",
     area: "난징동루",
     nameKo: "강변성외",
@@ -491,6 +524,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 74,
   },
   {
+    id: "r25",
     category: "restaurant",
     area: "예원",
     nameKo: "미슐랭 죽집",
@@ -500,6 +534,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 70,
   },
   {
+    id: "r26",
     category: "restaurant",
     area: "우캉루",
     nameKo: "리한식부",
@@ -510,6 +545,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4335,31.2108",
   },
   {
+    id: "r27",
     category: "restaurant",
     area: "창러루",
     nameKo: "제스 레스토랑",
@@ -520,6 +556,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4455,31.2145",
   },
   {
+    id: "r28",
     category: "restaurant",
     area: "홍차오",
     nameKo: "백년용포",
@@ -529,6 +566,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.2753,31.1898",
   },
   {
+    id: "r29",
     category: "restaurant",
     area: "홍차오",
     nameKo: "수딤섬",
@@ -538,6 +576,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.275399,31.189937",
   },
   {
+    id: "r30",
     category: "restaurant",
     area: "홍차오",
     nameKo: "마지용 란저우 우육면",
@@ -547,6 +586,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.3147,31.1923",
   },
   {
+    id: "r31",
     category: "restaurant",
     area: "홍차오",
     nameKo: "푸티엔",
@@ -558,6 +598,7 @@ const rawPlaces: PlaceInput[] = [
 
   // --- cafe ---
   {
+    id: "c1",
     category: "cafe",
     area: "징안사",
     nameKo: "스타벅스 리저브 로스터리",
@@ -568,6 +609,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 97,
   },
   {
+    id: "c2",
     category: "cafe",
     area: "티엔쯔팡",
     nameKo: "카페 드 라 포스트",
@@ -577,6 +619,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 85,
   },
   {
+    id: "c3",
     category: "cafe",
     area: "와이탄",
     nameKo: "M1NT 클럽 루프탑 바",
@@ -586,6 +629,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 88,
   },
   {
+    id: "c4",
     category: "cafe",
     area: "우캉루",
     nameKo: "% 아라비카 우캉루점",
@@ -596,6 +640,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 92,
   },
   {
+    id: "c5",
     category: "cafe",
     area: "창러루",
     nameKo: "원소 커피",
@@ -605,6 +650,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 83,
   },
   {
+    id: "c6",
     category: "cafe",
     area: "신천지",
     nameKo: "피플7 커피",
@@ -614,6 +660,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 79,
   },
   {
+    id: "c7",
     category: "cafe",
     area: "난징동루",
     nameKo: "헤이티",
@@ -623,6 +670,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 84,
   },
   {
+    id: "c8",
     category: "cafe",
     area: "인민광장",
     nameKo: "CHAGEE",
@@ -632,6 +680,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 83,
   },
   {
+    id: "c9",
     category: "cafe",
     area: "난징동루",
     nameKo: "루이싱커피",
@@ -641,6 +690,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 81,
   },
   {
+    id: "c10",
     category: "cafe",
     area: "신천지",
     nameKo: "OPS 커피",
@@ -650,6 +700,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 86,
   },
   {
+    id: "c11",
     category: "cafe",
     area: "신천지",
     nameKo: "플럭스",
@@ -659,6 +710,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 78,
   },
   {
+    id: "c12",
     category: "cafe",
     area: "우캉루",
     nameKo: "모어요거트",
@@ -668,6 +720,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 80,
   },
   {
+    id: "c13",
     category: "cafe",
     area: "신천지",
     nameKo: "하프어드링크",
@@ -677,6 +730,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 75,
   },
   {
+    id: "c14",
     category: "cafe",
     area: "신천지",
     nameKo: "파시노 베이커리 신천지점",
@@ -686,6 +740,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 82,
   },
   {
+    id: "c15",
     category: "cafe",
     area: "와이탄",
     nameKo: "리젠트 온 더 번드 바",
@@ -695,6 +750,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 87,
   },
   {
+    id: "c16",
     category: "cafe",
     area: "우캉루",
     nameKo: "13DE MARZO",
@@ -705,6 +761,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4398,31.2151",
   },
   {
+    id: "c17",
     category: "cafe",
     area: "우캉루",
     nameKo: "버디컵커피",
@@ -715,6 +772,7 @@ const rawPlaces: PlaceInput[] = [
     amapLocation: "121.4358,31.2135",
   },
   {
+    id: "c18",
     category: "cafe",
     area: "창러루",
     nameKo: "OPS 커피",
@@ -727,6 +785,7 @@ const rawPlaces: PlaceInput[] = [
 
   // --- shopping ---
   {
+    id: "s1",
     category: "shopping",
     area: "난징동루",
     nameKo: "난징동루 보행자거리",
@@ -737,6 +796,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 96,
   },
   {
+    id: "s2",
     category: "shopping",
     area: "루자주이",
     nameKo: "정대광장 (쩡다 광장)",
@@ -746,6 +806,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 84,
   },
   {
+    id: "s3",
     category: "shopping",
     area: "신천지",
     nameKo: "K11 아트몰",
@@ -756,6 +817,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 90,
   },
   {
+    id: "s4",
     category: "shopping",
     area: "예원",
     nameKo: "예원 상하이 올드 스트리트",
@@ -765,6 +827,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 87,
   },
   {
+    id: "s5",
     category: "shopping",
     area: "징안사",
     nameKo: "jing'an 쇼핑센터 (징안 스타시티)",
@@ -774,6 +837,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 82,
   },
   {
+    id: "s6",
     category: "shopping",
     area: "난징동루",
     nameKo: "더뉴 (더 누) 스크린",
@@ -783,6 +847,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 80,
   },
   {
+    id: "s7",
     category: "shopping",
     area: "난징동루",
     nameKo: "따룬파 마트",
@@ -792,6 +857,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 77,
   },
   {
+    id: "s8",
     category: "shopping",
     area: "난징동루",
     nameKo: "미니소",
@@ -801,6 +867,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 76,
   },
   {
+    id: "s9",
     category: "shopping",
     area: "난징동루",
     nameKo: "마그넷",
@@ -810,6 +877,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 72,
   },
   {
+    id: "s10",
     category: "shopping",
     area: "예원",
     nameKo: "토끼캔디 따바이투",
@@ -819,6 +887,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 85,
   },
   {
+    id: "s11",
     category: "shopping",
     area: "신천지",
     nameKo: "홀리랜드",
@@ -828,6 +897,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 81,
   },
   {
+    id: "s12",
     category: "shopping",
     area: "난징동루",
     nameKo: "칭즈 핸드크림",
@@ -837,6 +907,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 70,
   },
   {
+    id: "s13",
     category: "shopping",
     area: "난징동루",
     nameKo: "강소백",
@@ -848,6 +919,7 @@ const rawPlaces: PlaceInput[] = [
 
   // --- hotel ---
   {
+    id: "h1",
     category: "hotel",
     area: "와이탄",
     nameKo: "페어몬트 피스 호텔",
@@ -858,6 +930,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 95,
   },
   {
+    id: "h2",
     category: "hotel",
     area: "루자주이",
     nameKo: "상하이 파크 하얏트",
@@ -868,6 +941,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 93,
   },
   {
+    id: "h3",
     category: "hotel",
     area: "신천지",
     nameKo: "더 레저브 신천지",
@@ -877,6 +951,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 90,
   },
   {
+    id: "h4",
     category: "hotel",
     area: "징안사",
     nameKo: "상하이 에디션 호텔",
@@ -886,6 +961,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 88,
   },
   {
+    id: "h5",
     category: "hotel",
     area: "루자주이",
     nameKo: "만다린 오리엔탈 상하이",
@@ -896,6 +972,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 91,
   },
   {
+    id: "h6",
     category: "hotel",
     area: "난징동루",
     nameKo: "그랜드센트럴 호텔",
@@ -905,6 +982,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 86,
   },
   {
+    id: "h7",
     category: "hotel",
     area: "인민광장",
     nameKo: "지 호텔 인민광장점",
@@ -914,6 +992,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 79,
   },
   {
+    id: "h8",
     category: "hotel",
     area: "난징동루",
     nameKo: "24K 인터내셔널 호텔 난징동루",
@@ -925,6 +1004,7 @@ const rawPlaces: PlaceInput[] = [
 
   // --- delivery ---
   {
+    id: "d1",
     category: "delivery",
     area: "신천지",
     nameKo: "레드립스 마라반",
@@ -934,6 +1014,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 73,
   },
   {
+    id: "d2",
     category: "delivery",
     area: "신천지",
     nameKo: "레드립스 구운냉면",
@@ -943,6 +1024,7 @@ const rawPlaces: PlaceInput[] = [
     popularity: 72,
   },
   {
+    id: "d3",
     category: "delivery",
     area: "난징동루",
     nameKo: "망고 배달",
@@ -952,12 +1034,6 @@ const rawPlaces: PlaceInput[] = [
     popularity: 65,
   },
 ];
-
-const counters: Partial<Record<Category, number>> = {};
-export const places: Place[] = rawPlaces.map((p) => {
-  counters[p.category] = (counters[p.category] ?? 0) + 1;
-  return { ...p, id: `${CATEGORY_PREFIX[p.category]}${counters[p.category]}` };
-});
 
 export const CATEGORIES: { value: Category | "all"; label: string; emoji: string }[] = [
   { value: "all", label: "전체", emoji: "🗺️" },

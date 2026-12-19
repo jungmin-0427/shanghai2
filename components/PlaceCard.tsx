@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Map, MapPin, ScanText, Send } from "lucide-react";
+import { Bookmark, Copy, Map, MapPin, ScanText, Send } from "lucide-react";
 import type { Place } from "@/data/places";
 import { openAmap } from "@/lib/amap";
 import { getPlaceShareUrl } from "@/lib/travel";
 import { CATEGORY_COLOR, CATEGORY_LABEL, CATEGORY_EMOJI } from "@/lib/utils";
 import type { ToastData } from "@/components/Toast";
 import PlaceAddressDialog from "@/components/PlaceAddressDialog";
+import { useSavedPlaces } from "@/components/SavedPlacesProvider";
 
 const isToss = process.env.NEXT_PUBLIC_TOSS_BUILD === "1";
 
@@ -19,8 +20,24 @@ interface PlaceCardProps {
 
 export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) {
   const [addressDialog, setAddressDialog] = useState<{ notice?: string; status?: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const { state: savedPlaces, setSaved } = useSavedPlaces();
+  const isSaved = savedPlaces.status === "ready" && savedPlaces.ids.includes(place.id);
   const addressText = place.addressZh?.trim() || "주소 정보 없음";
   const copyPayload = place.addressZh?.trim() || `${place.nameZh} 上海市`;
+
+  async function handleSave(e: React.MouseEvent) {
+    e.stopPropagation();
+    setSaving(true);
+    try {
+      await setSaved(place.id, !isSaved);
+      onCopied?.({ label: place.nameKo, message: isSaved ? "저장을 해제했어요." : "내 장소에 저장했어요." });
+    } catch {
+      onCopied?.({ message: "저장 상태를 바꾸지 못했어요.", kind: "error" });
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function copyAddress(fromDialog: boolean) {
     try {
@@ -96,13 +113,27 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
             {place.area}
           </span>
         </div>
-        <button
-          onClick={handleShare}
-          className="shrink-0 p-1.5 rounded-full text-gray-900 hover:bg-gray-100 active:bg-gray-200 transition-all"
-          aria-label="공유하기"
-        >
-          <Send className="w-4 h-4" />
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || savedPlaces.status !== "ready"}
+            aria-label={`${place.nameKo} 저장`}
+            aria-pressed={isSaved}
+            title={isSaved ? "저장 해제" : "내 장소에 저장"}
+            className={`grid size-10 place-items-center rounded-full transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 ${isSaved ? "text-red-600" : "text-gray-900"}`}
+          >
+            <Bookmark className={`size-4 ${isSaved ? "fill-current" : ""}`} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="grid size-10 place-items-center rounded-full text-gray-900 transition-colors hover:bg-gray-100 active:bg-gray-200"
+            aria-label="공유하기"
+          >
+            <Send className="size-4" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <div className="mb-1">
