@@ -39,6 +39,9 @@ export type Place = {
   nameZh: string;
   category: Category;
   area: Area;
+  branch?: string;
+  aliases?: string[];
+  tags?: string[];
   addressZh?: string;
   description?: string;
   amapPoiId?: string;
@@ -58,7 +61,7 @@ export const places: Place[] = [
     nameKo: "와이탄 (외탄)",
     nameZh: "外滩",
     amapPoiId: "B00155FXB3",
-    addressZh: "上海市黄浦区中山东一路",
+    addressZh: "上海市黄浦区中山东一路411号",
     description: "상하이의 상징. 푸동 스카이라인을 마주보는 역사적인 강변 산책로.",
     popularity: 100,
     amapLocation: "121.4905,31.2396",
@@ -94,7 +97,7 @@ export const places: Place[] = [
     nameKo: "상하이 디즈니랜드",
     nameZh: "上海迪士尼乐园",
     amapPoiId: "B0KDJ78DYD",
-    addressZh: "上海市浦东新区川沙新镇黄赵路310号",
+    addressZh: "上海市浦东新区川沙镇申迪西路753号上海迪士尼度假区",
     description: "아시아 최대 규모의 디즈니 테마파크(度假区 전체의 핵심). 하루 이상 소요.",
     popularity: 94,
     amapLocation: "121.6632,31.1447",
@@ -127,9 +130,10 @@ export const places: Place[] = [
     category: "landmark",
     area: "신천지",
     nameKo: "신천지 (신텐디)",
+    aliases: ["신천지", "신텐디", "Xintiandi"],
     nameZh: "新天地",
-    amapPoiId: "B0L2SU5W5I",
-    addressZh: "上海市黄浦区马当路181号",
+    amapPoiId: "B00155KUM0",
+    addressZh: "上海市黄浦区太仓路181弄6-15号",
     description: "전통 석고문 건물을 개조한 트렌디한 상업지구. 레스토랑·바·부티크 밀집.",
     popularity: 93,
     amapLocation: "121.4740,31.2208",
@@ -285,6 +289,9 @@ export const places: Place[] = [
     category: "restaurant",
     area: "예원",
     nameKo: "남상탕포",
+    branch: "성황묘점",
+    aliases: ["난샹만터우", "난샹 샤오롱바오"],
+    tags: ["딤섬", "샤오롱바오", "소롱포", "탕바오", "小笼包"],
     nameZh: "南翔馒头店(城隍庙店)",
     amapPoiId: "B00155IMN4",
     addressZh: "上海市黄浦区豫园路87号",
@@ -296,10 +303,12 @@ export const places: Place[] = [
     category: "restaurant",
     area: "신천지",
     nameKo: "딘타이펑 신천지점",
+    aliases: ["딘타이펑", "Din Tai Fung"],
+    tags: ["딤섬", "샤오롱바오", "小笼包"],
     nameZh: "鼎泰丰(新天地时尚一期店)",
     amapPoiId: "B0FFF6XFWB",
     addressZh: "上海市黄浦区兴业路123弄新天地南里广场2楼",
-    description: "대만 딤섬 체인의 신천지 지점. 공식 매장 목록에 이 지점이 표시되지 않아 방문 전 영업 여부를 확인하세요.",
+    description: "대만 딤섬 체인의 신천지 지점.",
     popularity: 95,
   },
   {
@@ -388,6 +397,7 @@ export const places: Place[] = [
     category: "restaurant",
     area: "인민광장",
     nameKo: "라이라이샤오롱",
+    tags: ["딤섬", "샤오롱바오", "소롱포", "小笼包"],
     nameZh: "莱莱小笼",
     amapPoiId: "B001557EGG",
     addressZh: "上海市黄浦区天津路506号",
@@ -418,6 +428,7 @@ export const places: Place[] = [
     category: "restaurant",
     area: "신천지",
     nameKo: "점도덕 신천지 환위후이점",
+    tags: ["딤섬", "광둥식", "点心"],
     nameZh: "点都德(环宇荟店)",
     addressZh: "上海市黄浦区黄陂南路838弄环宇荟B1层",
     description: "광둥 딤섬 체인(지점명 기준).",
@@ -604,7 +615,7 @@ export const places: Place[] = [
     nameKo: "스타벅스 리저브 로스터리",
     nameZh: "星巴克臻选烘焙工坊",
     amapPoiId: "B0FFIVFX5D",
-    addressZh: "上海市静安区南京西路789号",
+    addressZh: "上海市静安区南京西路789号N110至N201单元",
     description: "세계 최대 규모의 스타벅스 리저브 매장. 공간 자체가 명소이자 커피 체험관.",
     popularity: 97,
   },
@@ -694,6 +705,7 @@ export const places: Place[] = [
     category: "cafe",
     area: "신천지",
     nameKo: "OPS 커피",
+    branch: "타이위안루",
     nameZh: "OPS Coffee",
     addressZh: "上海市黄浦区太原路177弄1号",
     description: "스페셜티 커피(입력 데이터 기준).",
@@ -776,6 +788,7 @@ export const places: Place[] = [
     category: "cafe",
     area: "창러루",
     nameKo: "OPS 커피",
+    branch: "창러루",
     nameZh: "OPS Coffee",
     addressZh: "上海市静安区长乐路82号",
     description: "스페셜티 원두 기반 시그니처 음료가 유명한 현지 인기 카페. 퍼플 머스카트 추천.",
@@ -801,6 +814,7 @@ export const places: Place[] = [
     area: "루자주이",
     nameKo: "정대광장 (쩡다 광장)",
     nameZh: "正大广场",
+    amapPoiId: "B00155L44U",
     addressZh: "上海市浦东新区陆家嘴西路168号",
     description: "푸동 루자쭈이 지역 대형 쇼핑몰. 해외 브랜드 쇼핑과 식사 원스톱.",
     popularity: 84,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Pin } from "lucide-react";
 import Link from "@/components/AppLink";
 import PlaceCard from "@/components/PlaceCard";
 import { useSavedPlaces } from "@/components/SavedPlacesProvider";
@@ -11,11 +11,27 @@ import { places } from "@/data/places";
 const placesById = new Map(places.map((place) => [place.id, place]));
 
 export default function SavedPlacesPage() {
-  const { state, reload } = useSavedPlaces();
+  const { state, reload, setPinnedHotel } = useSavedPlaces();
   const [toast, setToast] = useState<ToastData | null>(null);
+  const [pinning, setPinning] = useState(false);
   const savedPlaces = state.status === "ready"
     ? state.ids.map((id) => placesById.get(id)).filter((place) => place !== undefined)
     : [];
+  const pinnedHotel = state.status === "ready"
+    ? savedPlaces.find((place) => place.category === "hotel" && place.id === state.pinnedHotelId)
+    : undefined;
+
+  async function pinHotel(id: string | null) {
+    setPinning(true);
+    try {
+      await setPinnedHotel(id);
+      setToast({ message: id ? "숙소를 상단에 고정했어요." : "숙소 고정을 해제했어요." });
+    } catch {
+      setToast({ message: "숙소 고정을 변경하지 못했어요.", kind: "error" });
+    } finally {
+      setPinning(false);
+    }
+  }
 
   return (
     <main className="min-h-dvh bg-stone-50 px-4 pb-24 pt-16">
@@ -34,8 +50,36 @@ export default function SavedPlacesPage() {
       {state.status === "ready" && (savedPlaces.length ? (
         <>
           <p className="mb-3 mt-2 text-sm text-gray-600">저장한 장소 {savedPlaces.length}개</p>
+          {pinnedHotel && (
+            <section className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-2" aria-labelledby="pinned-hotel">
+              <div className="flex items-center justify-between gap-2 px-2 pb-1">
+                <h2 id="pinned-hotel" className="flex items-center gap-1.5 text-sm font-bold text-red-800">
+                  <Pin className="size-4" aria-hidden="true" /> 고정한 숙소
+                </h2>
+                <button type="button" disabled={pinning} onClick={() => void pinHotel(null)} className="min-h-10 text-sm font-medium text-gray-700">
+                  고정 해제
+                </button>
+              </div>
+              <PlaceCard place={pinnedHotel} onCopied={setToast} />
+            </section>
+          )}
           <div className="flex flex-col gap-3">
-            {savedPlaces.map((place) => <PlaceCard key={place.id} place={place} onCopied={setToast} />)}
+            {savedPlaces.filter((place) => place.id !== pinnedHotel?.id).map((place) => (
+              <div key={place.id}>
+                <PlaceCard place={place} onCopied={setToast} />
+                {place.category === "hotel" && (
+                  <button
+                    type="button"
+                    disabled={pinning}
+                    onClick={() => void pinHotel(place.id)}
+                    aria-label={`${place.nameKo} 숙소로 고정`}
+                    className="mt-1 flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-red-800 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <Pin className="size-4" aria-hidden="true" /> 숙소로 고정
+                  </button>
+                )}
+              </div>
+            ))}
           </div>
         </>
       ) : (

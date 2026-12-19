@@ -51,7 +51,7 @@ export default function HomePage() {
   // 검색어·카테고리 필터 적용 시 전체 데이터에서 검색, 아닐 때는 인기 상위 6개
   const isFiltering = query.trim() !== "" || category !== "all";
   const filteredPopular = isFiltering
-    ? sortByPopularity(filterPlaces(places, { query, category, area: "all" }))
+    ? filterPlaces(places, { query, category, area: "all" })
     : popularPlaces;
 
   return (
@@ -65,6 +65,11 @@ export default function HomePage() {
       </div>
 
       <div className="px-4 pt-5">
+        {!isFiltering && (
+          <Link href="/routes" className="mb-5 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+            반나절 추천 코스 <ChevronRight className="size-4" aria-hidden="true" />
+          </Link>
+        )}
         {/* 장소 섹션 */}
         <section>
           <div className="flex items-center justify-between mb-3">

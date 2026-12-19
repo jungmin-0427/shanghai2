@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Copy, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Copy, Download, X } from "lucide-react";
 import type { Place } from "@/data/places";
+import { saveAddressImage } from "@/lib/addressImage";
 
 interface Props {
   place: Place;
@@ -14,6 +15,21 @@ interface Props {
 
 export default function PlaceAddressDialog({ place, notice, status, onCopy, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [saving, setSaving] = useState(false);
+  const [imageStatus, setImageStatus] = useState("");
+
+  async function saveImage() {
+    setSaving(true);
+    setImageStatus("");
+    try {
+      await saveAddressImage(place);
+      setImageStatus("기기의 저장 메뉴 또는 다운로드에서 이미지 파일을 확인해 주세요.");
+    } catch {
+      setImageStatus("이미지를 저장하지 못했어요. 이 화면에서 주소를 보여주거나 복사할 수 있어요.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -54,6 +70,18 @@ export default function PlaceAddressDialog({ place, notice, status, onCopy, onCl
         장소명·주소 복사
       </button>
       {status && <p role="status" className="mt-3 text-sm text-gray-700">{status}</p>}
+      {place.category === "hotel" && place.addressZh?.trim() && (
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => void saveImage()}
+          className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50"
+        >
+          <Download className="size-4" aria-hidden="true" />
+          {saving ? "이미지 만드는 중…" : "주소 이미지 저장"}
+        </button>
+      )}
+      {imageStatus && <p role="status" className="mt-3 text-sm text-gray-700">{imageStatus}</p>}
     </dialog>
   );
 }

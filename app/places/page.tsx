@@ -8,7 +8,9 @@ import PlaceCard from "@/components/PlaceCard";
 import Toast, { type ToastData } from "@/components/Toast";
 import { places, AREAS } from "@/data/places";
 import type { Category, Area } from "@/data/places";
-import { CATEGORY_LABEL, filterPlaces, sortByPopularity } from "@/lib/utils";
+import { CATEGORY_LABEL, filterPlaces } from "@/lib/utils";
+import SearchBar from "@/components/SearchBar";
+import Link from "@/components/AppLink";
 import { resolveSharedPlace } from "@/lib/travel";
 
 function subscribeToLocation(callback: () => void) {
@@ -26,6 +28,7 @@ function PlacesContent({ search }: { search: string }) {
   const [areaOverride, setArea] = useState<Area | "all" | null>(null);
   const area = areaOverride ?? areaFilter;
   const [areasExpanded, setAreasExpanded] = useState(false);
+  const [query, setQuery] = useState("");
   const [toast, setToast] = useState<ToastData | null>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -55,13 +58,15 @@ function PlacesContent({ search }: { search: string }) {
     );
   }
 
-  const filtered = sortByPopularity(filterPlaces(places, { query: "", category, area }));
+  const filtered = filterPlaces(places, { query, category, area });
 
   return (
     <main className="pt-12 pb-24 bg-stone-50">
       {/* 페이지 타이틀 */}
       <div className="px-4 pt-4 pb-2">
         <h1 className="text-lg font-bold text-gray-900">탐색</h1>
+        <div className="mt-3"><SearchBar value={query} onChange={setQuery} /></div>
+        <Link href="/routes" className="mt-3 inline-block text-sm font-semibold text-red-700">반나절 추천 코스 보기</Link>
       </div>
 
       {/* 지역 필터 */}

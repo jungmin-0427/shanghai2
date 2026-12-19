@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl, getTossPlaceId, resolveSharedPlace } from "../lib/travel.ts";
 import { filterPlaces, sortByPopularity } from "../lib/utils.ts";
 import { getAmapUrl } from "../lib/amap.ts";
-import { readSavedPlaceIds, updateSavedPlaceIds } from "../lib/savedPlaces.ts";
+import { readSavedPlaces, updateSavedPlaceIds, changeSavedPlace, changePinnedHotel } from "../lib/savedPlaces.ts";
+import { wrapAddressText } from "../lib/addressImage.ts";
 import { places } from "../data/places.ts";
+import { PLACE_CHECKED_ON, placeChecks } from "../data/placeChecks.ts";
+import { walkingRoutes } from "../data/routes.ts";
 
 test("Shanghai calendar uses the destination timezone near midnight", () => {
   assert.deepEqual(getShanghaiDay(new Date("2026-12-31T16:01:00Z")), { year: 2027, month: 1, day: 1 });
@@ -100,11 +103,69 @@ test("existing share IDs keep their destinations when places are added or reorde
 });
 
 test("saved places keep most recently saved first and tolerate duplicate or malformed data", () => {
-  const ids = readSavedPlaceIds('["l1","h1","l1",null,12,""]');
-  assert.deepEqual(ids, ["l1", "h1"]);
-  assert.deepEqual(readSavedPlaceIds("{ malformed"), []);
-  assert.deepEqual(readSavedPlaceIds(null), []);
-  assert.deepEqual(updateSavedPlaceIds(ids, "h1", true), ["l1", "h1"]);
-  assert.deepEqual(updateSavedPlaceIds(ids, "r1", true), ["r1", "l1", "h1"]);
-  assert.deepEqual(updateSavedPlaceIds(ids, "l1", false), ["h1"]);
+  const saved = readSavedPlaces('["l1","h1","l1",null,12,""]');
+  assert.deepEqual(saved, { ids: ["l1", "h1"], pinnedHotelId: null });
+  assert.deepEqual(readSavedPlaces("{ malformed").ids, []);
+  assert.deepEqual(readSavedPlaces(null).ids, []);
+  assert.deepEqual(updateSavedPlaceIds(saved.ids, "h1", true), ["l1", "h1"]);
+  assert.deepEqual(updateSavedPlaceIds(saved.ids, "r1", true), ["r1", "l1", "h1"]);
+  assert.deepEqual(updateSavedPlaceIds(saved.ids, "l1", false), ["h1"]);
+});
+
+test("search ranks exact aliases above region matches and supports mixed terms", () => {
+  const search = (query) => filterPlaces(places, { query, category: "all", area: "all" });
+  for (const alias of ["신천지", "신텐디", "新天地", "Xintiandi"]) {
+    assert.equal(search(alias)[0].id, "l7");
+  }
+  assert.deepEqual(search("예원 딤섬").map(({ id }) => id), ["r1"]);
+  const cafes = search("OPS Coffee");
+  assert.equal(cafes.length, 2);
+  assert.equal(new Set(cafes.map(({ branch }) => branch)).size, 2);
+  assert.equal(search("OPS 창러루")[0].branch, "창러루");
+  assert.deepEqual(filterPlaces(places, { query: "예원 딤섬", category: "hotel", area: "all" }), []);
+});
+
+test("popular place checks cover the intended destinations and distinguish unconfirmed businesses", () => {
+  const byId = new Map(places.map((place) => [place.id, place]));
+  assert.match(PLACE_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(Object.keys(placeChecks).length, 20);
+  for (const [id, check] of Object.entries(placeChecks)) {
+    assert.match(byId.get(id)?.amapPoiId ?? "", /^[A-Z0-9]{10}$/);
+    assert.ok(check.note);
+    if (check.source) assert.equal(new URL(check.source).protocol, "https:");
+  }
+  assert.equal(placeChecks.r2.status, "check");
+  assert.equal(byId.get("l7").amapPoiId, "B00155KUM0");
+  assert.match(byId.get("l7").addressZh, /太仓路181弄/);
+});
+
+test("each walking route has unique, mapped destinations and a sourced walk estimate", () => {
+  assert.equal(walkingRoutes.length, 3);
+  const byId = new Map(places.map((place) => [place.id, place]));
+  for (const route of walkingRoutes) {
+    assert.equal(new Set(route.stops.map(({ placeId }) => placeId)).size, route.stops.length);
+    assert.ok(route.sources.length > 0);
+    for (const [index, stop] of route.stops.entries()) {
+      assert.ok(byId.get(stop.placeId)?.amapPoiId);
+      assert.equal(Boolean(stop.walkFromPrevious), index > 0);
+    }
+  }
+});
+
+test("pinning replaces the previous hotel and removing the pinned hotel clears the pin", () => {
+  let state = readSavedPlaces('["h1","h2","l1"]');
+  state = changePinnedHotel(state, "h1");
+  state = changePinnedHotel(state, "h2");
+  assert.deepEqual(readSavedPlaces(JSON.stringify(state)), { ids: ["h1", "h2", "l1"], pinnedHotelId: "h2" });
+  assert.equal(changeSavedPlace(state, "h1", false).pinnedHotelId, "h2");
+  assert.deepEqual(changeSavedPlace(state, "h2", false), { ids: ["h1", "l1"], pinnedHotelId: null });
+  assert.equal(readSavedPlaces('{"ids":["h1"],"pinnedHotelId":"h2"}').pinnedHotelId, null);
+  assert.throws(() => changePinnedHotel(state, "h3"));
+});
+
+test("Chinese address image wrapping preserves every character within the line width", () => {
+  const text = "上海市浦东新区世纪大道100号上海环球金融中心";
+  const lines = wrapAddressText(text, 8, (line) => [...line].length);
+  assert.ok(lines.length > 1 && lines.every((line) => [...line].length <= 8));
+  assert.equal(lines.join(""), text);
 });

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Bookmark, Copy, Map, MapPin, ScanText, Send } from "lucide-react";
 import type { Place } from "@/data/places";
+import { placeChecks, PLACE_CHECKED_ON } from "@/data/placeChecks";
 import { openAmap } from "@/lib/amap";
 import { getPlaceShareUrl } from "@/lib/travel";
 import { CATEGORY_COLOR, CATEGORY_LABEL, CATEGORY_EMOJI } from "@/lib/utils";
@@ -25,6 +26,7 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
   const isSaved = savedPlaces.status === "ready" && savedPlaces.ids.includes(place.id);
   const addressText = place.addressZh?.trim() || "주소 정보 없음";
   const copyPayload = place.addressZh?.trim() || `${place.nameZh} 上海市`;
+  const check = placeChecks[place.id];
 
   async function handleSave(e: React.MouseEvent) {
     e.stopPropagation();
@@ -137,7 +139,7 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
       </div>
 
       <div className="mb-1">
-        <h3 className="text-base font-bold text-gray-900">{place.nameKo}</h3>
+        <h3 className="text-base font-bold text-gray-900">{place.nameKo}{place.branch && ` · ${place.branch}`}</h3>
         <p className="text-sm text-gray-500">{place.nameZh}</p>
       </div>
 
@@ -149,6 +151,21 @@ export default function PlaceCard({ place, onCopied, onClick }: PlaceCardProps) 
         <MapPin className="w-3.5 h-3.5 text-gray-400 mt-0.5 shrink-0" />
         <p className="text-xs text-gray-600 leading-relaxed break-all">{addressText}</p>
       </div>
+
+      {check && (
+        <details className="mb-3 rounded-lg border border-stone-100 px-3 py-2 text-xs text-gray-700" onClick={(e) => e.stopPropagation()}>
+          <summary className={`cursor-pointer font-medium ${check.status === "check" ? "text-amber-900" : "text-gray-700"}`}>
+            {check.status === "check" ? "방문 전 영업 확인" : "방문 정보"} <span className="font-normal text-gray-500">· {PLACE_CHECKED_ON} 확인</span>
+          </summary>
+          <p className="mt-2 leading-relaxed">{check.note}</p>
+          {!isToss && (
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+              <a href={`https://www.amap.com/place/${place.amapPoiId}`} target="_blank" rel="noreferrer" className="underline">고덕지도 지점</a>
+              {check.source && <a href={check.source} target="_blank" rel="noreferrer" className="underline">방문 정보 출처</a>}
+            </div>
+          )}
+        </details>
+      )}
 
       <div className="flex gap-2">
         <button

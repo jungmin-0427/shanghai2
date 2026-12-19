@@ -1,16 +1,17 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { loadSavedPlaceIds, persistSavedPlace, SAVED_PLACES_KEY } from "@/lib/savedPlaces";
+import { changePinnedHotel, changeSavedPlace, loadSavedPlaces, persistSavedPlaces, SAVED_PLACES_KEY, type SavedPlaces } from "@/lib/savedPlaces";
 
 type SavedPlacesState =
   | { status: "loading" | "error" }
-  | { status: "ready"; ids: string[] };
+  | ({ status: "ready" } & SavedPlaces);
 
 const SavedPlacesContext = createContext<{
   state: SavedPlacesState;
   reload: () => Promise<void>;
   setSaved: (id: string, saved: boolean) => Promise<void>;
+  setPinnedHotel: (id: string | null) => Promise<void>;
 } | null>(null);
 
 export default function SavedPlacesProvider({ children }: { children: ReactNode }) {
@@ -25,8 +26,7 @@ export default function SavedPlacesProvider({ children }: { children: ReactNode 
 
   const reload = useCallback(() => enqueue(async () => {
     try {
-      const ids = await loadSavedPlaceIds();
-      setState({ status: "ready", ids });
+      setState({ status: "ready", ...await loadSavedPlaces() });
     } catch {
       setState({ status: "error" });
     }
@@ -49,14 +49,22 @@ export default function SavedPlacesProvider({ children }: { children: ReactNode 
     };
   }, [reload]);
 
-  function setSaved(id: string, saved: boolean) {
+  function update(updateSavedPlaces: (current: SavedPlaces) => SavedPlaces) {
     return enqueue(async () => {
-      const ids = await persistSavedPlace(id, saved);
-      setState({ status: "ready", ids });
+      setState({ status: "ready", ...await persistSavedPlaces(updateSavedPlaces) });
     });
   }
 
-  return <SavedPlacesContext.Provider value={{ state, reload, setSaved }}>{children}</SavedPlacesContext.Provider>;
+  return (
+    <SavedPlacesContext.Provider value={{
+      state,
+      reload,
+      setSaved: (id, saved) => update((current) => changeSavedPlace(current, id, saved)),
+      setPinnedHotel: (id) => update((current) => changePinnedHotel(current, id)),
+    }}>
+      {children}
+    </SavedPlacesContext.Provider>
+  );
 }
 
 export function useSavedPlaces() {

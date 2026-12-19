@@ -1,5 +1,19 @@
 import type { Place, Category, Area } from "@/data/places";
 
+const AREA_ALIASES: Partial<Record<Area, string[]>> = {
+  신천지: ["신텐디", "新天地", "Xintiandi"],
+  예원: ["豫园", "Yuyuan"],
+  와이탄: ["외탄", "外滩", "Bund"],
+  난징동루: ["南京东路", "East Nanjing Road"],
+  인민광장: ["人民广场", "People's Square"],
+  루자주이: ["陆家嘴", "Lujiazui"],
+  티엔쯔팡: ["전자방", "田子坊", "Tianzifang"],
+  홍차오: ["虹桥", "Hongqiao"],
+  우캉루: ["武康路", "Wukang Road"],
+};
+
+const normalize = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]+/gu, "");
+
 export function filterPlaces(
   places: Place[],
   {
@@ -12,21 +26,25 @@ export function filterPlaces(
     area: Area | "all";
   }
 ): Place[] {
-  const normalize = (s: string) => s.trim().toLowerCase().normalize("NFC");
-  const q = normalize(query);
-  return places.filter((place) => {
-    const matchCategory = category === "all" || place.category === category;
-    const matchArea = area === "all" || place.area === area;
+  const eligible = places.filter((place) =>
+    (category === "all" || place.category === category) && (area === "all" || place.area === area));
+  const exact = normalize(query);
+  if (!exact) return sortByPopularity(eligible);
+  const terms = query.trim().split(/\s+/).map(normalize).filter(Boolean);
 
-    const matchQuery =
-      !q ||
-      normalize(place.nameKo).includes(q) ||
-      normalize(place.nameZh).includes(q) ||
-      normalize(place.area).includes(q) ||
-      normalize(place.addressZh ?? "").includes(q);
-
-    return matchCategory && matchArea && matchQuery;
-  });
+  return eligible.flatMap((place) => {
+    const names = [place.nameKo, place.nameZh, ...(place.aliases ?? [])].map(normalize);
+    const fields = [...names, ...[
+      place.area, ...(AREA_ALIASES[place.area] ?? []), place.branch ?? "",
+      place.addressZh ?? "", CATEGORY_LABEL[place.category], ...(place.tags ?? []),
+    ].map(normalize)];
+    const matches = fields.some((field) => field.includes(exact))
+      || terms.every((term) => fields.some((field) => field.includes(term)));
+    if (!matches) return [];
+    const rank = names.includes(exact) ? 2 : names.some((name) => name.includes(exact)) ? 1 : 0;
+    return [{ place, rank }];
+  }).sort((a, b) => b.rank - a.rank || (b.place.popularity ?? 0) - (a.place.popularity ?? 0))
+    .map(({ place }) => place);
 }
 
 export function sortByPopularity(places: Place[]): Place[] {
