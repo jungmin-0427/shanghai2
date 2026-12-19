@@ -1,6 +1,16 @@
 export const SAVED_PLACES_KEY = "shanghaikok:saved-places";
 
-export type SavedPlaces = { ids: string[]; pinnedHotelId: string | null };
+export type SavedPlaces = {
+  ids: string[];
+  pinnedHotelId: string | null;
+  hasSavedBefore?: true;
+  sharedSaveDays?: Record<string, number>;
+};
+
+export function isSharedPlaceReused(saved: SavedPlaces, id: string, day: number) {
+  const savedDay = saved.sharedSaveDays?.[id];
+  return saved.ids.includes(id) && typeof savedDay === "number" && day > savedDay && day <= savedDay + 7;
+}
 
 export function getSavedPlaceShortcut<T extends { category: string }>(
   saved: SavedPlaces,
@@ -28,7 +38,13 @@ export function readSavedPlaces(value: string | null): SavedPlaces {
     if (saved && typeof saved === "object" && "ids" in saved) {
       const ids = sanitizeIds(saved.ids);
       const pin = "pinnedHotelId" in saved && typeof saved.pinnedHotelId === "string" ? saved.pinnedHotelId : null;
-      return { ids, pinnedHotelId: pin !== null && ids.includes(pin) ? pin : null };
+      const state: SavedPlaces = { ids, pinnedHotelId: pin !== null && ids.includes(pin) ? pin : null };
+      if ("hasSavedBefore" in saved && saved.hasSavedBefore === true) state.hasSavedBefore = true;
+      if ("sharedSaveDays" in saved && saved.sharedSaveDays && typeof saved.sharedSaveDays === "object") {
+        const entries = Object.entries(saved.sharedSaveDays).filter(([id, day]) => ids.includes(id) && Number.isSafeInteger(day));
+        if (entries.length) state.sharedSaveDays = Object.fromEntries(entries);
+      }
+      return state;
     }
     return { ids: sanitizeIds(saved), pinnedHotelId: null };
   } catch {
@@ -42,9 +58,19 @@ function sanitizeIds(ids: unknown): string[] {
     : [];
 }
 
-export function changeSavedPlace(current: SavedPlaces, id: string, saved: boolean): SavedPlaces {
+export function changeSavedPlace(current: SavedPlaces, id: string, saved: boolean, sharedSaveDay?: number): SavedPlaces {
   const ids = updateSavedPlaceIds(current.ids, id, saved);
-  return { ids, pinnedHotelId: !saved && current.pinnedHotelId === id ? null : current.pinnedHotelId };
+  const next: SavedPlaces = { ...current, ids, pinnedHotelId: !saved && current.pinnedHotelId === id ? null : current.pinnedHotelId };
+  if (saved || current.ids.length > 0) next.hasSavedBefore = true;
+  if (saved && sharedSaveDay !== undefined && !current.ids.includes(id)) {
+    next.sharedSaveDays = { ...current.sharedSaveDays, [id]: sharedSaveDay };
+  } else if (!saved && next.sharedSaveDays && Object.hasOwn(next.sharedSaveDays, id)) {
+    const days = { ...next.sharedSaveDays };
+    delete days[id];
+    if (Object.keys(days).length) next.sharedSaveDays = days;
+    else delete next.sharedSaveDays;
+  }
+  return next;
 }
 
 export function changePinnedHotel(current: SavedPlaces, id: string | null): SavedPlaces {

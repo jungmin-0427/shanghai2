@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { changePinnedHotel, changeSavedPlace, loadSavedPlaces, persistSavedPlaces, SAVED_PLACES_KEY, type SavedPlaces } from "@/lib/savedPlaces";
+import { changePinnedHotel, changeSavedPlace, isSharedPlaceReused, loadSavedPlaces, persistSavedPlaces, SAVED_PLACES_KEY, type SavedPlaces } from "@/lib/savedPlaces";
+import { getRetentionDay, trackRetention, type DestinationAction, type RetentionSurface } from "@/lib/retentionEvents";
 
 type SavedPlacesState =
   | { status: "loading" | "error" }
@@ -10,8 +11,9 @@ type SavedPlacesState =
 const SavedPlacesContext = createContext<{
   state: SavedPlacesState;
   reload: () => Promise<void>;
-  setSaved: (id: string, saved: boolean) => Promise<void>;
+  setSaved: (id: string, saved: boolean, surface?: RetentionSurface) => Promise<void>;
   setPinnedHotel: (id: string | null) => Promise<void>;
+  recordDestinationUse: (id: string, action: DestinationAction, surface?: RetentionSurface) => void;
 } | null>(null);
 
 export default function SavedPlacesProvider({ children }: { children: ReactNode }) {
@@ -49,18 +51,50 @@ export default function SavedPlacesProvider({ children }: { children: ReactNode 
     };
   }, [reload]);
 
-  function update(updateSavedPlaces: (current: SavedPlaces) => SavedPlaces) {
+  function update(updateSavedPlaces: (current: SavedPlaces) => SavedPlaces, onSuccess: () => void) {
     return enqueue(async () => {
       setState({ status: "ready", ...await persistSavedPlaces(updateSavedPlaces) });
+      onSuccess();
     });
+  }
+
+  function setSaved(id: string, saved: boolean, surface: RetentionSurface = "place_card") {
+    let newlySaved = false;
+    let firstSave = false;
+    return update((current) => {
+      newlySaved = saved && !current.ids.includes(id);
+      firstSave = newlySaved && !current.hasSavedBefore && current.ids.length === 0;
+      return changeSavedPlace(current, id, saved, newlySaved && surface === "shared_course" ? getRetentionDay() : undefined);
+    }, () => {
+      if (firstSave) trackRetention("first_place_saved", surface);
+      if (newlySaved && (surface === "course" || surface === "shared_course")) trackRetention("course_place_saved", surface);
+    });
+  }
+
+  function setPinnedHotel(id: string | null) {
+    let changed = false;
+    return update((current) => {
+      changed = id !== null && current.pinnedHotelId !== id;
+      return changePinnedHotel(current, id);
+    }, () => {
+      if (changed) trackRetention("hotel_pinned", "saved_list");
+    });
+  }
+
+  function recordDestinationUse(id: string, action: DestinationAction, surface: RetentionSurface = "place_card") {
+    trackRetention("destination_used", surface, action);
+    if (state.status === "ready" && isSharedPlaceReused(state, id, getRetentionDay())) {
+      trackRetention("shared_course_place_reused", surface, action);
+    }
   }
 
   return (
     <SavedPlacesContext.Provider value={{
       state,
       reload,
-      setSaved: (id, saved) => update((current) => changeSavedPlace(current, id, saved)),
-      setPinnedHotel: (id) => update((current) => changePinnedHotel(current, id)),
+      setSaved,
+      setPinnedHotel,
+      recordDestinationUse,
     }}>
       {children}
     </SavedPlacesContext.Provider>

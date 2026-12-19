@@ -25,7 +25,7 @@ interface PlaceCardProps {
 export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCardProps) {
   const [addressDialog, setAddressDialog] = useState<{ notice?: string; status?: string } | null>(null);
   const [saving, setSaving] = useState(false);
-  const { state: savedPlaces, setSaved } = useSavedPlaces();
+  const { state: savedPlaces, setSaved, recordDestinationUse } = useSavedPlaces();
   const isSaved = savedPlaces.status === "ready" && savedPlaces.ids.includes(place.id);
   const addressText = place.addressZh?.trim() || "주소 정보 없음";
   const copyPayload = place.addressZh?.trim() || `${place.nameZh} 上海市`;
@@ -35,10 +35,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
     e.stopPropagation();
     setSaving(true);
     try {
-      await setSaved(place.id, !isSaved);
-      if (!isSaved && (surface === "course" || surface === "shared_course")) {
-        trackRetention("course_place_saved", surface);
-      }
+      await setSaved(place.id, !isSaved, surface);
       onCopied?.({ label: place.nameKo, message: isSaved ? "저장을 해제했어요." : "내 장소에 저장했어요." });
     } catch {
       onCopied?.({ message: "저장 상태를 바꾸지 못했어요.", kind: "error" });
@@ -50,6 +47,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
   async function copyAddress() {
     try {
       await copyPlaceText(copyPayload);
+      recordDestinationUse(place.id, "address_copy", surface);
       if (surface === "saved_list") {
         trackRetention("saved_place_open", surface);
         trackRetention("saved_place_address_copy", surface);
@@ -64,6 +62,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
     e.stopPropagation();
     try {
       await openAmap(place);
+      recordDestinationUse(place.id, "map_open", surface);
       if (surface === "saved_list") {
         trackRetention("saved_place_open", surface);
         trackRetention("saved_place_map_open", surface);

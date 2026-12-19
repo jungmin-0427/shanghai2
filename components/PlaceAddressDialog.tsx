@@ -6,6 +6,7 @@ import type { Place } from "@/data/places";
 import { saveAddressImage } from "@/lib/addressImage";
 import { ADDRESS_COPY_ERROR, copyPlaceText } from "@/lib/placeClipboard";
 import { trackRetention, type RetentionSurface } from "@/lib/retentionEvents";
+import { useSavedPlaces } from "@/components/SavedPlacesProvider";
 
 interface Props {
   place: Place;
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function PlaceAddressDialog({ place, notice, status, surface, onClose }: Props) {
+  const { recordDestinationUse } = useSavedPlaces();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [saving, setSaving] = useState(false);
   const [imageStatus, setImageStatus] = useState("");
@@ -24,6 +26,7 @@ export default function PlaceAddressDialog({ place, notice, status, surface, onC
   async function copyAddress() {
     try {
       await copyPlaceText([place.nameZh, place.addressZh?.trim()].filter(Boolean).join("\n"));
+      recordDestinationUse(place.id, "address_copy", surface);
       setCopyStatus("복사했어요.");
       if (surface === "home_shortcut" || surface === "saved_list") trackRetention("saved_place_address_copy", surface);
     } catch {

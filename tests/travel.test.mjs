@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl, getTossPlaceId, resolveSharedPlace, getRouteShareUrl, getTossSharedEntryPath } from "../lib/travel.ts";
 import { filterPlaces, sortByPopularity } from "../lib/utils.ts";
 import { getAmapUrl } from "../lib/amap.ts";
-import { readSavedPlaces, updateSavedPlaceIds, changeSavedPlace, changePinnedHotel, getSavedPlaceShortcut } from "../lib/savedPlaces.ts";
+import { readSavedPlaces, updateSavedPlaceIds, changeSavedPlace, changePinnedHotel, getSavedPlaceShortcut, isSharedPlaceReused } from "../lib/savedPlaces.ts";
 import { wrapAddressText } from "../lib/addressImage.ts";
 import { places } from "../data/places.ts";
 import { PLACE_CHECKED_ON, placeChecks } from "../data/placeChecks.ts";
@@ -179,9 +179,24 @@ test("pinning replaces the previous hotel and removing the pinned hotel clears t
   state = changePinnedHotel(state, "h2");
   assert.deepEqual(readSavedPlaces(JSON.stringify(state)), { ids: ["h1", "h2", "l1"], pinnedHotelId: "h2" });
   assert.equal(changeSavedPlace(state, "h1", false).pinnedHotelId, "h2");
-  assert.deepEqual(changeSavedPlace(state, "h2", false), { ids: ["h1", "l1"], pinnedHotelId: null });
+  assert.deepEqual(changeSavedPlace(state, "h2", false), { ids: ["h1", "l1"], pinnedHotelId: null, hasSavedBefore: true });
   assert.equal(readSavedPlaces('{"ids":["h1"],"pinnedHotelId":"h2"}').pinnedHotelId, null);
   assert.throws(() => changePinnedHotel(state, "h3"));
+});
+
+test("shared-course reuse requires the same saved place on days 1 through 7", () => {
+  const initial = readSavedPlaces('["l1"]');
+  const saved = readSavedPlaces(JSON.stringify(changeSavedPlace(initial, "r1", true, 100)));
+  assert.equal(isSharedPlaceReused(saved, "r1", 100), false);
+  assert.equal(isSharedPlaceReused(saved, "r1", 101), true);
+  assert.equal(isSharedPlaceReused(saved, "r1", 107), true);
+  assert.equal(isSharedPlaceReused(saved, "r1", 108), false);
+  assert.equal(isSharedPlaceReused(saved, "l1", 101), false);
+  assert.equal(isSharedPlaceReused(changeSavedPlace(saved, "r1", true, 106), "r1", 108), false);
+  const removed = changeSavedPlace(saved, "r1", false);
+  assert.equal(removed.sharedSaveDays, undefined);
+  assert.equal(isSharedPlaceReused(changeSavedPlace(removed, "r1", true), "r1", 101), false);
+  assert.equal(changeSavedPlace(removed, "l1", false).hasSavedBefore, true);
 });
 
 test("Chinese address image wrapping preserves every character within the line width", () => {
