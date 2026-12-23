@@ -101,7 +101,7 @@ function FloatingElement({ x, y, size, rotation, children }: FloatingElementProp
   );
 }
 
-export const TIPS = [
+const TIPS = [
   "핫플 장소들 고덕지도로 바로 연결해요 💫",
   "상하이 날씨가 궁금하다면 ? ➡️",
   "1위안은 얼마일까? ➡️",

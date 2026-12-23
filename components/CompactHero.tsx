@@ -2,13 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { TIPS } from "@/components/HeroBanner";
 import SearchBar from "@/components/SearchBar";
 import TravelInfoChips from "@/components/TravelInfoChips";
 
-const GREETING = "저를 누르면 여행 팁을 알려줄게요 👋";
-// 날씨·환율 값이 바로 보이므로 버튼을 가리키는 팁은 빼요.
-const TRAVEL_TIPS = TIPS.filter((tip) => !tip.includes("➡️"));
+const GREETING = "나를 눌러봐 👆";
+// 마스코트 폭 안에 한 줄로 떠야 해서 이모지 포함 9자 안팎으로 짧게 써요.
+const LINES = [
+  "야경은 7시! ✨",
+  "배고파… 🥟",
+  "예원은 밤에 🏮",
+  "찰칵! 📸",
+  "디즈니 예매! 🎢",
+  "커피 한 잔? ☕",
+  "쇼핑 가자 🛍️",
+];
 
 // 다른 탭에 다녀올 때마다 인사하지 않도록 앱을 연 뒤 한 번만 보여줘요.
 let greeted = false;
@@ -19,35 +26,24 @@ interface CompactHeroProps {
 }
 
 export default function CompactHero({ searchValue, onSearchChange }: CompactHeroProps) {
-  // count가 바뀌면 말풍선 애니메이션이 처음부터 다시 시작해요.
-  const [speech, setSpeech] = useState<{ text: string; count: number } | null>(null);
+  const [bubbles, setBubbles] = useState<{ id: number; text: string }[]>([]);
+  const nextId = useRef(0);
   const tapCount = useRef(0);
-  const mascotRef = useRef<HTMLImageElement>(null);
+
+  function say(text: string) {
+    const id = nextId.current++;
+    // 연달아 누르면 함께 떠다니되 글자가 겹치지 않게 좌우 하나씩, 두 개까지만 보여줘요.
+    setBubbles((prev) => [...prev, { id, text }].slice(-2));
+  }
 
   useEffect(() => {
     if (greeted) return;
     const timer = setTimeout(() => {
       greeted = true;
-      if (tapCount.current === 0) setSpeech({ text: GREETING, count: 0 });
+      if (nextId.current === 0) say(GREETING);
     }, 800);
     return () => clearTimeout(timer);
   }, []);
-
-  function speak() {
-    setSpeech({ text: TRAVEL_TIPS[tapCount.current % TRAVEL_TIPS.length], count: tapCount.current + 1 });
-    tapCount.current += 1;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    mascotRef.current?.animate(
-      [
-        { transform: "none" },
-        { transform: "scale(1.06, 0.9)", offset: 0.2 },
-        { transform: "translateY(-7px) scale(0.97, 1.04)", offset: 0.5 },
-        { transform: "scale(1.03, 0.96)", offset: 0.8 },
-        { transform: "none" },
-      ],
-      { duration: 450, easing: "ease-out" },
-    );
-  }
 
   return (
     <div className="overflow-x-clip bg-gradient-to-b from-red-50 to-white px-4 pb-2 pt-1">
@@ -57,36 +53,37 @@ export default function CompactHero({ searchValue, onSearchChange }: CompactHero
           <TravelInfoChips />
         </div>
 
-        {/* 마스코트 머리 위, 상단바의 빈 오른쪽에 떠서 제목·날씨·환율을 가리지 않아요. 꼬리는 마스코트 가운데를 가리켜요. */}
-        <div role="status" className="pointer-events-none absolute bottom-[90px] left-[88px] right-0 z-[60] flex justify-end">
-          {speech && (
-            <p
-              key={speech.count}
-              onAnimationEnd={() => setSpeech(null)}
-              className="mascot-speech relative text-balance break-keep rounded-2xl border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium leading-snug text-gray-700 shadow-sm after:absolute after:-bottom-[5px] after:right-12 after:size-2 after:rotate-45 after:border-b after:border-r after:border-amber-200 after:bg-amber-50"
-            >
-              {speech.text}
-            </p>
-          )}
-        </div>
-
         <button
           type="button"
-          onClick={speak}
-          aria-label="마스코트에게 여행 팁 듣기"
+          onClick={() => say(LINES[tapCount.current++ % LINES.length])}
+          aria-label="마스코트에게 말 걸기"
           className="absolute bottom-0 right-0 h-22 w-[106px] touch-manipulation rounded-2xl"
         >
-          {/* 이미지 아래쪽 투명 여백만큼 내려서 발이 검색창 위에 닿게 해요. 발끝(71%)을 기준으로 튀어요. */}
+          {/* 이미지 아래쪽 투명 여백만큼 내려서 발이 검색창 위에 닿게 해요. */}
           <Image
-            ref={mascotRef}
             src="/mascot2.png"
             alt=""
             width={150}
             height={150}
             loading="eager"
-            className="pointer-events-none absolute -bottom-[43px] -right-6 max-w-none origin-[50%_71%] select-none"
+            className="pointer-events-none absolute -bottom-[43px] -right-6 max-w-none select-none"
           />
         </button>
+
+        {/* 마스코트 영역 안에서만 떠올라 상단바와 날씨·환율을 가리지 않아요. */}
+        <div role="status" className="pointer-events-none absolute bottom-0 -right-2 h-22 w-[117px]">
+          {bubbles.map(({ id, text }) => (
+            <span
+              key={id}
+              onAnimationEnd={({ animationName }) => {
+                if (animationName === "mascot-fade") setBubbles((prev) => prev.filter((bubble) => bubble.id !== id));
+              }}
+              className={`mascot-bubble absolute bottom-1 whitespace-nowrap rounded-full bg-gray-900/75 px-2.5 py-1 text-[11px] font-medium leading-4 text-white ${id % 2 ? "right-0 [--sway:-5px]" : "left-0"}`}
+            >
+              {text}
+            </span>
+          ))}
+        </div>
       </div>
 
       {/* 마스코트 이미지의 투명 여백보다 위에 있어야 눌러요. */}
