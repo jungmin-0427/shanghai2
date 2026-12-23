@@ -75,7 +75,7 @@ function PlacesContent({ search }: { search: string }) {
           <Link href="/routes" className="mt-3 inline-block text-sm font-semibold text-red-700">반나절 추천 코스 보기</Link>
         </div>
       ) : (
-        <div className="bg-red-500 px-4 py-3">
+        <div className="px-4 pt-3">
           <h1 className="sr-only">탐색</h1>
           <SearchBar value={query} onChange={setQuery} />
           <div className="mt-2">
