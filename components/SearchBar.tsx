@@ -2,9 +2,9 @@
 
 import { Search, X } from "lucide-react";
 
-// 토스는 기존 색을 유지하고, 웹은 포커스될 때만 붉은색을 써요.
-const inputColor = process.env.NEXT_PUBLIC_TOSS_BUILD === "1"
-  ? "border-red-300 focus:ring-2 focus:ring-red-400 focus:border-red-400"
+// 토스는 기존 색과 그림자를 유지하고, 웹은 그림자 없이 포커스될 때만 붉은색을 써요.
+const inputStyle = process.env.NEXT_PUBLIC_TOSS_BUILD === "1"
+  ? "shadow-sm border-red-300 focus:ring-2 focus:ring-red-400 focus:border-red-400"
   : "border-gray-200 focus:border-red-300";
 
 interface SearchBarProps {
@@ -27,7 +27,7 @@ export default function SearchBar({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label="장소 검색"
-        className={`w-full pl-9 pr-9 py-3 bg-white border-2 rounded-xl text-sm text-gray-800 placeholder-gray-400 transition-colors focus:outline-none shadow-sm ${inputColor}`}
+        className={`w-full pl-9 pr-9 py-3 bg-white border-2 rounded-xl text-sm text-gray-800 placeholder-gray-400 transition-colors focus:outline-none ${inputStyle}`}
       />
       {value && (
         <button
