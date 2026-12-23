@@ -5,6 +5,7 @@ import Link from "@/components/AppLink";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import CategoryTabs from "@/components/CategoryTabs";
+import CompactHero from "@/components/CompactHero";
 import HeroBanner from "@/components/HeroBanner";
 import PlaceCard from "@/components/PlaceCard";
 import SavedPlaceShortcut from "@/components/SavedPlaceShortcut";
@@ -13,6 +14,9 @@ import { places } from "@/data/places";
 import type { Category } from "@/data/places";
 import { filterPlaces, sortByPopularity } from "@/lib/utils";
 import { getSharedEntryPath, getTossSharedEntryPath } from "@/lib/travel";
+
+// 새 히어로는 웹에서 먼저 확인하고, 토스는 기존 히어로를 유지해요.
+const Hero = process.env.NEXT_PUBLIC_TOSS_BUILD === "1" ? HeroBanner : CompactHero;
 
 const popularPlaces = sortByPopularity(places).slice(0, 6);
 
@@ -57,7 +61,7 @@ export default function HomePage() {
     <main className="pt-12 pb-24 bg-stone-50">
       {!isFiltering && <SavedPlaceShortcut />}
       {/* Hero Banner + 검색창 */}
-      <HeroBanner searchValue={query} onSearchChange={setQuery} />
+      <Hero searchValue={query} onSearchChange={setQuery} />
 
       {/* 카테고리 — sticky */}
       <div className="bg-white border-b border-gray-100 pt-2 pb-2 sticky top-12 z-20 shadow-sm">

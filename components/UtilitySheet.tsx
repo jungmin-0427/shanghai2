@@ -25,11 +25,11 @@ function saveCache(rate: number) {
   } catch {}
 }
 
-function formatKrw(v: number) { return Math.round(v).toLocaleString("ko-KR"); }
+export function formatKrw(v: number) { return Math.round(v).toLocaleString("ko-KR"); }
 function formatCny(v: number) { return v.toLocaleString("zh-CN", { useGrouping: false, maximumFractionDigits: 2 }); }
 
 // ── 날씨 ──────────────────────────────────────────────
-function getWeatherEmoji(code: number) {
+export function getWeatherEmoji(code: number) {
   if (code === 0) return "☀️";
   if (code <= 2) return "🌤️";
   if (code === 3) return "☁️";
@@ -41,7 +41,7 @@ function getWeatherEmoji(code: number) {
   return "⛈️";
 }
 
-function getWeatherLabel(code: number) {
+export function getWeatherLabel(code: number) {
   if (code === 0) return "맑음";
   if (code <= 2) return "구름 조금";
   if (code === 3) return "흐림";
@@ -129,22 +129,12 @@ export function WeatherSheet({ isOpen, onClose, weather, today, isLoading, isErr
 }
 
 // ── 환율 시트 ─────────────────────────────────────────
-interface ExchangeSheetProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export function ExchangeSheet({ isOpen, onClose }: ExchangeSheetProps) {
+/** enabled가 true가 되면 환율을 불러와요. */
+export function useExchangeRate(enabled: boolean) {
   const [rate, setRate] = useState<number | null>(null);
   const [updatedAt, setUpdatedAt] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
-  const [amount, setAmount] = useState("100");
-  const [inputCurrency, setInputCurrency] = useState<"CNY" | "KRW">("CNY");
-  const number = Number(amount.replace(/,/g, ""));
-  const canConvert = rate !== null && amount.trim() !== "" && Number.isFinite(number) && number >= 0;
-  const cnyInput = inputCurrency === "CNY" ? amount : canConvert ? formatCny(number / rate!) : "";
-  const krwInput = inputCurrency === "KRW" ? amount : canConvert ? formatKrw(number * rate!) : "";
 
   const fetchRate = useCallback(async (force = false) => {
     if (!force) {
@@ -187,10 +177,28 @@ export function ExchangeSheet({ isOpen, onClose }: ExchangeSheetProps) {
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!enabled) return;
     const timer = setTimeout(() => { void fetchRate(); }, 0);
     return () => clearTimeout(timer);
-  }, [isOpen, fetchRate]);
+  }, [enabled, fetchRate]);
+
+  return { rate, updatedAt, isLoading, isError, fetchRate };
+}
+
+interface ExchangeSheetProps {
+  isOpen: boolean;
+  onClose: () => void;
+  exchange: ReturnType<typeof useExchangeRate>;
+}
+
+export function ExchangeSheet({ isOpen, onClose, exchange }: ExchangeSheetProps) {
+  const { rate, updatedAt, isLoading, isError, fetchRate } = exchange;
+  const [amount, setAmount] = useState("100");
+  const [inputCurrency, setInputCurrency] = useState<"CNY" | "KRW">("CNY");
+  const number = Number(amount.replace(/,/g, ""));
+  const canConvert = rate !== null && amount.trim() !== "" && Number.isFinite(number) && number >= 0;
+  const cnyInput = inputCurrency === "CNY" ? amount : canConvert ? formatCny(number / rate!) : "";
+  const krwInput = inputCurrency === "KRW" ? amount : canConvert ? formatKrw(number * rate!) : "";
 
   function handleCnyChange(val: string) {
     setInputCurrency("CNY");

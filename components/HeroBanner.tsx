@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import SearchBar from '@/components/SearchBar';
-import { WeatherSheet, ExchangeSheet } from '@/components/UtilitySheet';
+import { WeatherSheet, ExchangeSheet, useExchangeRate } from '@/components/UtilitySheet';
 import { getShanghaiDay, type CalendarDay } from '@/lib/travel';
 
 // ── 날씨 ────────────────────────────────────────────
@@ -22,7 +22,7 @@ interface WeatherData {
   tomorrowMin: number;
 }
 
-function useWeather() {
+export function useWeather() {
   const [data, setData] = useState<WeatherData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -101,7 +101,7 @@ function FloatingElement({ x, y, size, rotation, children }: FloatingElementProp
   );
 }
 
-const TIPS = [
+export const TIPS = [
   "핫플 장소들 고덕지도로 바로 연결해요 💫",
   "상하이 날씨가 궁금하다면 ? ➡️",
   "1위안은 얼마일까? ➡️",
@@ -124,6 +124,7 @@ export default function HeroBanner({ searchValue, onSearchChange }: HeroBannerPr
   const [weatherOpen, setWeatherOpen] = useState(false);
   const [exchangeOpen, setExchangeOpen] = useState(false);
   const weather = useWeather();
+  const exchange = useExchangeRate(exchangeOpen);
 
   useEffect(() => {
     const initialDate = setTimeout(() => setToday(getShanghaiDay()), 0);
@@ -183,7 +184,7 @@ export default function HeroBanner({ searchValue, onSearchChange }: HeroBannerPr
       {/* 바텀시트 */}
       <WeatherSheet isOpen={weatherOpen} onClose={() => setWeatherOpen(false)} weather={weather.data} today={today}
         isLoading={weather.isLoading} isError={weather.isError} onRetry={weather.refresh} />
-      <ExchangeSheet isOpen={exchangeOpen} onClose={() => setExchangeOpen(false)} />
+      <ExchangeSheet isOpen={exchangeOpen} onClose={() => setExchangeOpen(false)} exchange={exchange} />
 
       {/* 왼쪽 열 (x ≤ 25%) */}
       <FloatingElement x={7.5} y={30}  size="text-2xl" rotation={5}>🏯</FloatingElement>
