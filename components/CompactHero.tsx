@@ -53,17 +53,17 @@ export default function CompactHero({ searchValue, onSearchChange }: CompactHero
     <div className="overflow-x-clip bg-gradient-to-b from-red-50 to-white px-4 pb-2 pt-1">
       <div className="relative h-22">
         <div className="flex h-22 flex-col items-start justify-end gap-1.5 pb-2">
-          <p className={`pl-1 text-[13px] font-bold text-gray-800 transition-opacity ${speech ? "opacity-0" : ""}`}>지금 상하이는</p>
+          <p className="pl-1 text-[13px] font-bold text-gray-800">지금 상하이는</p>
           <TravelInfoChips />
         </div>
 
-        {/* 말풍선은 제목 자리에만 떠서 날씨·환율을 가리지 않아요. */}
-        <div role="status" className="pointer-events-none absolute bottom-12 left-0 right-[114px] flex justify-end">
+        {/* 마스코트 머리 위, 상단바의 빈 오른쪽에 떠서 제목·날씨·환율을 가리지 않아요. 꼬리는 마스코트 가운데를 가리켜요. */}
+        <div role="status" className="pointer-events-none absolute bottom-[90px] left-[88px] right-0 z-[60] flex justify-end">
           {speech && (
             <p
               key={speech.count}
               onAnimationEnd={() => setSpeech(null)}
-              className="mascot-speech relative break-keep rounded-2xl border border-amber-200 bg-amber-50 text-balance px-2.5 py-1 text-[11px] font-medium leading-snug text-gray-700 shadow-sm after:absolute after:-right-[5px] after:bottom-2 after:size-2 after:rotate-45 after:border-r after:border-t after:border-amber-200 after:bg-amber-50"
+              className="mascot-speech relative text-balance break-keep rounded-2xl border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium leading-snug text-gray-700 shadow-sm after:absolute after:-bottom-[5px] after:right-12 after:size-2 after:rotate-45 after:border-b after:border-r after:border-amber-200 after:bg-amber-50"
             >
               {speech.text}
             </p>

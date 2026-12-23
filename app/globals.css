@@ -106,27 +106,12 @@ html.is-android-app textarea {
 }
 
 
-/* 마스코트 말풍선: 톡 튀어나와 읽을 시간을 준 뒤 사라져요. */
+/* 마스코트 말풍선: 0.1초 등장 → 2초 노출 → 0.1초 퇴장 (총 2.2초) */
 @keyframes mascot-speech {
-  0%   { transform: translateY(8px) scale(0.6); opacity: 0; }
-  5%   { transform: translateY(-1px) scale(1.05); opacity: 1; }
-  8%   { transform: none; opacity: 1; }
-  94%  { transform: none; opacity: 1; }
-  100% { transform: translateY(-6px) scale(0.96); opacity: 0; }
-}
-
-@keyframes mascot-speech-fade {
-  0%, 100% { opacity: 0; }
-  6%, 94%  { opacity: 1; }
+  0%, 100%       { opacity: 0; }
+  4.545%, 95.455% { opacity: 1; }
 }
 
 .mascot-speech {
-  transform-origin: right bottom;
-  animation: mascot-speech 4s ease-out forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mascot-speech {
-    animation-name: mascot-speech-fade;
-  }
+  animation: mascot-speech 2.2s ease-out forwards;
 }
