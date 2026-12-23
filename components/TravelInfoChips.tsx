@@ -6,16 +6,22 @@ import {
   ExchangeSheet, formatKrw, getWeatherEmoji, getWeatherLabel, useExchangeRate, WeatherSheet,
 } from "@/components/UtilitySheet";
 import { getShanghaiDay, type CalendarDay } from "@/lib/travel";
+import type { TravelInfo } from "@/lib/travelInfo";
 
 const chipClass =
   "flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-red-100 px-3 text-[13px] font-semibold";
 
+/** 값을 기다리는 동안 버튼 크기가 바뀌지 않도록 자리를 잡아 둬요. */
+function Loading({ className }: { className: string }) {
+  return <span aria-hidden="true" className={`h-3 animate-pulse rounded-full bg-gray-200 ${className}`} />;
+}
+
 /** 홈 상단의 날씨·환율 버튼 */
-export default function TravelInfoChips() {
+export default function TravelInfoChips({ info }: { info?: TravelInfo }) {
   const [today, setToday] = useState<CalendarDay | null>(null);
   const [exchangeOpen, setExchangeOpen] = useState(false);
-  const weather = useWeather();
-  const exchange = useExchangeRate(true);
+  const weather = useWeather(info?.weather);
+  const exchange = useExchangeRate(true, info?.exchange);
 
   function openExchange() {
     void exchange.fetchRate();
@@ -32,7 +38,7 @@ export default function TravelInfoChips() {
           aria-label={weather.data ? `상하이 날씨 ${weather.data.temp}도, ${getWeatherLabel(weather.data.code)}. 자세히 보기` : "날씨 보기"}
         >
           <span aria-hidden="true">{weather.data ? getWeatherEmoji(weather.data.code) : "🌤️"}</span>
-          {weather.data ? `${weather.data.temp}°` : "날씨"}
+          {weather.data ? `${weather.data.temp}°` : weather.isError ? "날씨" : <Loading className="w-5" />}
         </button>
         <button
           type="button"
@@ -41,7 +47,7 @@ export default function TravelInfoChips() {
           aria-label={exchange.rate ? `1위안 ${formatKrw(exchange.rate)}원. 환율 계산기 열기` : "환율 계산기"}
         >
           <span aria-hidden="true" className="max-[359px]:hidden">💱</span>
-          {exchange.rate ? `1위안 ${formatKrw(exchange.rate)}원` : "환율"}
+          {exchange.rate ? `1위안 ${formatKrw(exchange.rate)}원` : exchange.isError ? "환율" : <Loading className="w-[74px]" />}
         </button>
       </div>
       <WeatherSheet isOpen={today !== null} onClose={() => setToday(null)} weather={weather.data} today={today}

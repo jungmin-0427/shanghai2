@@ -5,70 +5,54 @@ import Image from 'next/image';
 import SearchBar from '@/components/SearchBar';
 import { WeatherSheet, ExchangeSheet, useExchangeRate } from '@/components/UtilitySheet';
 import { getShanghaiDay, type CalendarDay } from '@/lib/travel';
+import { isFresh, newest, parseWeather, WEATHER_API_URL, WEATHER_MAX_AGE, type Stamped, type WeatherData } from '@/lib/travelInfo';
 
 // ── 날씨 ────────────────────────────────────────────
 const WEATHER_CACHE_KEY = "weather_cache";
-const WEATHER_CACHE_TTL = 30 * 60 * 1000;
-const WEATHER_API_URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=31.2304&longitude=121.4737&current=temperature_2m,weathercode&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=Asia/Shanghai&forecast_days=2";
 
-interface WeatherData {
-  temp: number;
-  code: number;
-  todayMax: number;
-  todayMin: number;
-  tomorrowCode: number;
-  tomorrowMax: number;
-  tomorrowMin: number;
+// 다른 탭에 다녀와도 깜빡이지 않도록 마지막 값을 기억해요. (브라우저에서만 바뀌어요)
+let latestWeather: Stamped<WeatherData> | null = null;
+
+function loadWeatherCache(): Stamped<WeatherData> | null {
+  // Storage restrictions or a malformed cache must not prevent a network request.
+  try {
+    const d = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) ?? "null");
+    return d && isFresh(d) &&
+      [d.temp, d.code, d.todayMax, d.todayMin, d.tomorrowCode, d.tomorrowMax, d.tomorrowMin].every(Number.isFinite) ? d : null;
+  } catch { return null; }
 }
 
-export function useWeather() {
-  const [data, setData] = useState<WeatherData | null>(null);
+/** initial은 서버가 화면에 미리 담아 보낸 값이에요. */
+export function useWeather(initial?: Stamped<WeatherData> | null) {
+  const [data, setData] = useState<WeatherData | null>(() => newest(initial, latestWeather));
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
 
   const fetch_ = useCallback(async () => {
     setIsLoading(true);
     setIsError(false);
+    const known = newest(initial, latestWeather, loadWeatherCache());
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      // Storage restrictions or a malformed cache must not prevent a network request.
-      try {
-        const raw = localStorage.getItem(WEATHER_CACHE_KEY);
-        if (raw) {
-          const d = JSON.parse(raw);
-          if (Date.now() - d.cachedAt >= 0 && Date.now() - d.cachedAt < WEATHER_CACHE_TTL &&
-            [d.temp, d.code, d.todayMax, d.todayMin, d.tomorrowCode, d.tomorrowMax, d.tomorrowMin].every(Number.isFinite)) {
-            setData(d); return;
-          }
-        }
-      } catch {}
+      if (known && isFresh(known)) {
+        latestWeather = known;
+        setData(known);
+        return;
+      }
       const res = await fetch(WEATHER_API_URL, { signal: controller.signal });
       if (!res.ok) throw new Error(`Weather API: ${res.status}`);
-      const json = await res.json();
-      const values = [json.current?.temperature_2m, json.current?.weathercode,
-        json.daily?.temperature_2m_max?.[0], json.daily?.temperature_2m_min?.[0],
-        json.daily?.weathercode?.[1], json.daily?.temperature_2m_max?.[1], json.daily?.temperature_2m_min?.[1]];
-      if (!values.every((v) => typeof v === "number" && Number.isFinite(v))) throw new Error("Invalid weather response");
-      const fetched: WeatherData = {
-        temp: Math.round(json.current.temperature_2m),
-        code: json.current.weathercode,
-        todayMax: Math.round(json.daily.temperature_2m_max[0]),
-        todayMin: Math.round(json.daily.temperature_2m_min[0]),
-        tomorrowCode: json.daily.weathercode[1],
-        tomorrowMax: Math.round(json.daily.temperature_2m_max[1]),
-        tomorrowMin: Math.round(json.daily.temperature_2m_min[1]),
-      };
-      setData(fetched);
-      try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ...fetched, cachedAt: Date.now() })); } catch {}
+      latestWeather = { ...parseWeather(await res.json()), cachedAt: Date.now() };
+      setData(latestWeather);
+      try { localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(latestWeather)); } catch {}
     } catch {
       setIsError(true);
+      if (known && Date.now() - known.cachedAt > WEATHER_MAX_AGE) setData(null);
     } finally {
       clearTimeout(timeout);
       setIsLoading(false);
     }
-  }, []);
+  }, [initial]);
 
   useEffect(() => {
     const timer = setTimeout(() => { void fetch_(); }, 0);

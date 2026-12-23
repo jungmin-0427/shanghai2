@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import SearchBar from "@/components/SearchBar";
 import TravelInfoChips from "@/components/TravelInfoChips";
+import type { TravelInfo } from "@/lib/travelInfo";
 
 const GREETING = "나를 눌러봐 👆";
 // 마스코트 폭 안에 한 줄로 떠야 해서 "커피는 신천지 거리☕"보다 길지 않게 써요.
@@ -23,9 +24,10 @@ let greeted = false;
 interface CompactHeroProps {
   searchValue: string;
   onSearchChange: (value: string) => void;
+  info?: TravelInfo;
 }
 
-export default function CompactHero({ searchValue, onSearchChange }: CompactHeroProps) {
+export default function CompactHero({ searchValue, onSearchChange, info }: CompactHeroProps) {
   const [bubbles, setBubbles] = useState<{ id: number; text: string }[]>([]);
   const nextId = useRef(0);
   const tapCount = useRef(0);
@@ -50,7 +52,7 @@ export default function CompactHero({ searchValue, onSearchChange }: CompactHero
       <div className="relative h-22">
         <div className="flex h-22 flex-col items-start justify-end gap-1.5 pb-2">
           <p className="pl-1 text-[13px] font-bold text-gray-800">지금 상하이는</p>
-          <TravelInfoChips />
+          <TravelInfoChips info={info} />
         </div>
 
         <button

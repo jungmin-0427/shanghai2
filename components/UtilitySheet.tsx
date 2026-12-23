@@ -3,26 +3,23 @@
 import { useState, useEffect, useCallback } from "react";
 import { X, RefreshCw } from "lucide-react";
 import { getNextDay, isValidRate, type CalendarDay } from "@/lib/travel";
+import { isFresh, newest, parseRate, RATE_API_URL, type Stamped, type WeatherData } from "@/lib/travelInfo";
 
 // ── 환율 ──────────────────────────────────────────────
 const CACHE_KEY = "exchange_rate_cache";
-const CACHE_TTL = 30 * 60 * 1000;
-const API_URL = "https://api.frankfurter.dev/v1/latest?from=CNY&to=KRW";
 
-function loadCache(): { rate: number; cachedAt: number } | null {
+type Rate = Stamped<{ rate: number }>;
+// 다른 탭에 다녀와도 깜빡이지 않도록 마지막 값을 기억해요. (브라우저에서만 바뀌어요)
+let latestRate: Rate | null = null;
+
+const formatTime = (time: number) => new Date(time).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+
+/** 저장된 환율이에요. 오래된 값도 돌려주니 isFresh로 확인해 주세요. */
+function loadCache(): Rate | null {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (isValidRate(data.rate) && Date.now() - data.cachedAt >= 0 && Date.now() - data.cachedAt < CACHE_TTL) return data;
-    return null;
+    const data = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null");
+    return data && isValidRate(data.rate) && Number.isFinite(data.cachedAt) ? data : null;
   } catch { return null; }
-}
-
-function saveCache(rate: number) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ rate, cachedAt: Date.now() }));
-  } catch {}
 }
 
 export function formatKrw(v: number) { return Math.round(v).toLocaleString("ko-KR"); }
@@ -51,16 +48,6 @@ export function getWeatherLabel(code: number) {
   if (code <= 77) return "눈";
   if (code <= 82) return "소나기";
   return "천둥번개";
-}
-
-interface WeatherData {
-  temp: number;
-  code: number;
-  todayMax: number;
-  todayMin: number;
-  tomorrowCode: number;
-  tomorrowMax: number;
-  tomorrowMin: number;
 }
 
 // ── 날씨 시트 ─────────────────────────────────────────
@@ -129,52 +116,43 @@ export function WeatherSheet({ isOpen, onClose, weather, today, isLoading, isErr
 }
 
 // ── 환율 시트 ─────────────────────────────────────────
-/** enabled가 true가 되면 환율을 불러와요. */
-export function useExchangeRate(enabled: boolean) {
-  const [rate, setRate] = useState<number | null>(null);
+/** enabled가 true가 되면 환율을 불러와요. initial은 서버가 화면에 미리 담아 보낸 값이에요. */
+export function useExchangeRate(enabled: boolean, initial?: Rate | null) {
+  const [rate, setRate] = useState<number | null>(() => newest(initial, latestRate)?.rate ?? null);
   const [updatedAt, setUpdatedAt] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
 
   const fetchRate = useCallback(async (force = false) => {
-    if (!force) {
-      const cached = loadCache();
-      if (cached) {
-        setRate(cached.rate);
-        setUpdatedAt(new Date(cached.cachedAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }));
-        return;
-      }
+    const known = newest(initial, latestRate, loadCache());
+    if (!force && known && isFresh(known)) {
+      latestRate = known;
+      setRate(known.rate);
+      setUpdatedAt(formatTime(known.cachedAt));
+      return;
     }
     setIsLoading(true);
     setIsError(false);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
-      const res = await fetch(API_URL, { signal: controller.signal });
+      const res = await fetch(RATE_API_URL, { signal: controller.signal });
       if (!res.ok) throw new Error();
-      const json = await res.json();
-      const r: unknown = json.rates?.KRW;
-      if (!isValidRate(r)) throw new Error("Invalid exchange rate");
-      setRate(r);
-      saveCache(r);
-      setUpdatedAt(new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }));
+      latestRate = { rate: parseRate(await res.json()), cachedAt: Date.now() };
+      setRate(latestRate.rate);
+      setUpdatedAt(formatTime(latestRate.cachedAt));
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(latestRate)); } catch {}
     } catch {
       setIsError(true);
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (raw) {
-          const d = JSON.parse(raw);
-          if (isValidRate(d.rate) && Number.isFinite(d.cachedAt)) {
-            setRate(d.rate);
-            setUpdatedAt(new Date(d.cachedAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) + " (오래됨)");
-          }
-        }
-      } catch {}
+      if (known) {
+        setRate(known.rate);
+        setUpdatedAt(`${formatTime(known.cachedAt)} (오래됨)`);
+      }
     } finally {
       clearTimeout(timeout);
       setIsLoading(false);
     }
-  }, []);
+  }, [initial]);
 
   useEffect(() => {
     if (!enabled) return;
