@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Bookmark, Copy, Map, MapPin, ScanText, Send } from "lucide-react";
 import type { Place } from "@/data/places";
-import { placeChecks, PLACE_CHECKED_ON } from "@/data/placeChecks";
+import { placeChecks } from "@/data/placeChecks";
 import { openAmap } from "@/lib/amap";
 import { getPlaceShareUrl } from "@/lib/travel";
 import { CATEGORY_COLOR, CATEGORY_LABEL, CATEGORY_EMOJI } from "@/lib/utils";
@@ -155,7 +155,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
       {check && (
         <details className="mb-3 rounded-lg border border-stone-100 px-3 py-2 text-xs text-gray-700" onClick={(e) => e.stopPropagation()}>
           <summary className={`cursor-pointer font-medium ${check.status === "check" ? "text-amber-900" : "text-gray-700"}`}>
-            {check.status === "check" ? "방문 전 영업 확인" : "방문 정보"} <span className="font-normal text-gray-500">· {PLACE_CHECKED_ON} 확인</span>
+            {check.status === "check" ? "방문 전 영업 확인" : "방문 상세 정보"}
           </summary>
           <p className="mt-2 leading-relaxed">{check.note}</p>
           {!isToss && (

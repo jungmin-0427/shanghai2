@@ -4,6 +4,7 @@ type PlaceCheck = {
   note: string;
 };
 
+/** 관리용 확인일. 화면에는 표시하지 않아요. */
 export const PLACE_CHECKED_ON = "2026-12-19";
 
 export const placeChecks: Partial<Record<string, PlaceCheck>> = {
