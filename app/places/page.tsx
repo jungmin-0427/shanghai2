@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
-import { mutedText, softButton, softRed } from "@/components/styles";
+import { card, mutedText, softButton, softRed } from "@/components/styles";
 import ImageAreaMap from "@/components/ImageAreaMap";
 import CourseBanner from "@/components/CourseBanner";
 import PlaceCard from "@/components/PlaceCard";
@@ -42,12 +42,12 @@ function PlacesContent({ search }: { search: string }) {
 
   if (sharedPlace.status !== "none") {
     return (
-      <main className="min-h-dvh bg-stone-50 px-4 pb-24 pt-16">
+      <main className="min-h-dvh bg-white px-4 pb-24 pt-16">
         <h1 className="mb-3 text-lg font-bold text-gray-900">공유 장소</h1>
         {sharedPlace.status === "found" ? (
           <PlaceCard place={sharedPlace.place} onCopied={setToast} />
         ) : (
-          <p role="alert" className="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-700">
+          <p role="alert" className={`${card} p-4 text-sm text-gray-700`}>
             공유된 장소를 찾을 수 없어요.
           </p>
         )}
@@ -62,7 +62,7 @@ function PlacesContent({ search }: { search: string }) {
   const filtered = filterPlaces(places, { query, category, area });
 
   return (
-    <main className="pt-12 pb-24 bg-stone-50">
+    <main className="pt-12 pb-24 bg-white">
       <div className="px-4 pt-3">
         <h1 className="sr-only">탐색</h1>
         <SearchBar value={query} onChange={setQuery} />
@@ -70,7 +70,7 @@ function PlacesContent({ search }: { search: string }) {
       </div>
 
       {/* 지역 필터 */}
-      <div className="bg-white mx-4 mt-3 rounded-2xl border border-gray-100 shadow-sm px-4 pt-3 pb-3 mb-4">
+      <div className={`${card} mx-4 mt-3 mb-4 px-4 py-3`}>
         <div className="grid grid-cols-3 gap-2">
           {AREAS.filter((a) => a.value !== "all")
             .slice(0, areasExpanded ? undefined : 3)

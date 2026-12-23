@@ -27,7 +27,7 @@ export default function SharedRoute({ route }: { route: WalkingRoute }) {
   }, [fromShare]);
 
   return (
-    <main className="min-h-dvh bg-stone-50 px-4 pb-24 pt-16">
+    <main className="min-h-dvh bg-white px-4 pb-24 pt-16">
       {/* 목록에서 뒤로 갔을 때 이 화면으로 되돌아오지 않도록 기록을 바꿔요. */}
       <Link href="/routes" replace className={`inline-flex min-h-10 items-center gap-1 text-sm font-medium ${accentText}`}>
         <ChevronLeft className="size-4" aria-hidden="true" /> 전체 추천 코스

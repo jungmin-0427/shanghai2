@@ -42,7 +42,7 @@ export default function ImageAreaMap({ selected, onSelect }: Props) {
 
   return (
     <div
-      className="relative rounded-2xl overflow-hidden border border-stone-100 shadow-sm"
+      className="relative rounded-2xl overflow-hidden border border-gray-200"
       onClick={handleMapClick}
     >
       {CALIBRATION_MODE && clickLog && (

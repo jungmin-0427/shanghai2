@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Pin } from "lucide-react";
-import { accentText, softButton } from "@/components/styles";
+import { accentText, card, softButton } from "@/components/styles";
 import Link from "@/components/AppLink";
 import PlaceAddressDialog from "@/components/PlaceAddressDialog";
 import { useSavedPlaces } from "@/components/SavedPlacesProvider";
@@ -23,7 +23,7 @@ export default function SavedPlaceShortcut() {
 
   return (
     <section className="px-4 pb-3 pt-3" aria-label="저장 장소 바로가기">
-      <div className="rounded-2xl border border-red-100 bg-white p-3 shadow-sm">
+      <div className={`${card} p-3`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <h2 className={`flex items-center gap-1.5 text-xs font-semibold ${accentText}`}>

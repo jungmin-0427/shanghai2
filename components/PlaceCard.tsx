@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Copy, Map, MapPin, ScanText, Send } from "lucide-react";
-import { mutedText, neutralButton, primaryButton } from "@/components/styles";
+import { card, mutedText, neutralButton, primaryButton } from "@/components/styles";
 import type { Place } from "@/data/places";
 import { placeChecks } from "@/data/placeChecks";
 import { openAmap } from "@/lib/amap";
@@ -138,7 +138,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
     <div
       id={place.id}
       onClick={onClick}
-      className={`rounded-2xl border border-gray-100 bg-white p-4 shadow-sm ${onClick ? "cursor-pointer transition-shadow hover:shadow-md" : ""}`}
+      className={`${card} p-4 ${onClick ? "cursor-pointer transition-shadow hover:shadow-md" : ""}`}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 flex-wrap">

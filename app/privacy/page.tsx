@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="pt-16 pb-24 px-4 bg-stone-50 min-h-screen">
+    <main className="pt-16 pb-24 px-4 bg-white min-h-screen">
       <h1 className="text-lg font-bold text-gray-900 mb-6">개인정보처리방침</h1>
 
       <div className="flex flex-col gap-6 text-sm leading-relaxed text-gray-700">

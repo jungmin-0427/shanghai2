@@ -61,7 +61,7 @@ export default function HomePage({ info }: { info?: TravelInfo }) {
   const showShortcuts = query.trim() === "";
 
   return (
-    <main className="pt-12 pb-24 bg-stone-50">
+    <main className="pt-12 pb-24 bg-white">
       {/* Hero Banner + 검색창 */}
       <CompactHero searchValue={query} onSearchChange={setQuery} info={info} />
 
@@ -84,7 +84,7 @@ export default function HomePage({ info }: { info?: TravelInfo }) {
           </div>
 
           {/* 목록 바로 위에 두고, 배경을 이어 붙여 스크롤할 때만 상단에 고정돼요. */}
-          <div className="sticky top-12 z-20 -mx-4 mb-1 bg-stone-50 pb-1 pt-2">
+          <div className="sticky top-12 z-20 -mx-4 mb-1 bg-white pb-1 pt-2">
             <CategoryTabs selected={category} onChange={setCategory} />
           </div>
 

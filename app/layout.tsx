@@ -79,7 +79,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full bg-stone-50 antialiased">
+      <body className="min-h-full bg-white antialiased">
         <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"}>
           <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-stone-100 h-12">
             <div className="flex items-center gap-2 max-w-lg mx-auto h-full px-4">

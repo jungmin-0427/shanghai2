@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, Send } from "lucide-react";
-import { accentText, softRed } from "@/components/styles";
+import { accentText, card, softRed } from "@/components/styles";
 import CourseBackButton from "@/components/CourseBackButton";
 import RouteStops from "@/components/RouteStops";
 import ShareRouteButton from "@/components/ShareRouteButton";
@@ -15,7 +15,7 @@ export default function RoutesPage() {
   const [toast, setToast] = useState<ToastData | null>(null);
 
   return (
-    <main className={`min-h-dvh bg-stone-50 px-4 pb-24 ${isToss ? "pt-16" : "pt-14"}`}>
+    <main className={`min-h-dvh bg-white px-4 pb-24 ${isToss ? "pt-16" : "pt-14"}`}>
       {/* 토스는 자체 상단바에 뒤로 가기가 있어요. */}
       <div className="flex items-center">
         {!isToss && <CourseBackButton />}
@@ -24,7 +24,7 @@ export default function RoutesPage() {
       <p className={`${isToss ? "mt-2" : "mt-1"} text-sm text-gray-600`}>이동 시간은 지도 핀 사이 도보 예상치예요. 전체 예상 시간에는 관람과 식사를 포함해요.</p>
       <div className="mt-5 space-y-3">
         {walkingRoutes.map((route) => (
-          <article key={route.id} className="relative rounded-2xl border border-stone-200 bg-white">
+          <article key={route.id} className={`relative ${card}`}>
             <details className="group">
               <summary className="cursor-pointer list-none p-4 [&::-webkit-details-marker]:hidden">
                 <h2 className="break-keep pr-28 text-base font-bold text-gray-900">{route.title}</h2>
