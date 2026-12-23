@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Copy, Download, X } from "lucide-react";
-import { primaryButton, secondaryButton, webStyle } from "@/components/styles";
+import { neutralButton, primaryButton, webStyle } from "@/components/styles";
 import type { Place } from "@/data/places";
 import { saveAddressImage } from "@/lib/addressImage";
 import { ADDRESS_COPY_ERROR, copyPlaceText } from "@/lib/placeClipboard";
@@ -92,7 +92,7 @@ export default function PlaceAddressDialog({ place, notice, status, surface, onC
           type="button"
           disabled={saving}
           onClick={() => void saveImage()}
-          className={webStyle(`mt-2 w-full ${secondaryButton}`, "mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50")}
+          className={webStyle(`mt-2 w-full ${neutralButton}`, "mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-50")}
         >
           <Download className="size-4" aria-hidden="true" />
           {saving ? "이미지 만드는 중…" : "주소 이미지 저장"}

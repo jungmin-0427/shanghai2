@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { mutedText, secondaryButton, softRed, webStyle } from "@/components/styles";
+import { mutedText, softButton, softRed, webStyle } from "@/components/styles";
 import Link from "@/components/AppLink";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
@@ -121,7 +121,7 @@ export default function HomePage() {
           {!isFiltering && (
             <Link
               href="/places"
-              className={webStyle(`mt-4 w-full ${secondaryButton}`, "mt-4 flex items-center justify-center gap-1.5 w-full py-3 rounded-xl border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition-all")}
+              className={webStyle(`mt-4 w-full ${softButton}`, "mt-4 flex items-center justify-center gap-1.5 w-full py-3 rounded-xl border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition-all")}
             >
               전체 {places.length}개 장소 보기 <ChevronRight className="w-4 h-4" />
             </Link>

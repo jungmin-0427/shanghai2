@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Copy, Map, MapPin, ScanText, Send } from "lucide-react";
-import { mutedText, primaryButton, secondaryButton, webStyle } from "@/components/styles";
+import { mutedText, neutralButton, primaryButton, webStyle } from "@/components/styles";
 import type { Place } from "@/data/places";
 import { placeChecks } from "@/data/placeChecks";
 import { openAmap } from "@/lib/amap";
@@ -104,7 +104,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
         e.stopPropagation();
         void copyAddress();
       }}
-      className={webStyle(`flex-1 ${secondaryButton}`, "flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-red-50 text-red-400 hover:bg-red-100 active:bg-red-100")}
+      className={webStyle(`flex-1 ${neutralButton}`, "flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-red-50 text-red-400 hover:bg-red-100 active:bg-red-100")}
     >
       <Copy className="w-4 h-4" />
       주소 복사
@@ -127,7 +127,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
         if (surface === "saved_list") trackRetention("saved_place_open", surface);
         setAddressDialog({});
       }}
-      className={webStyle(`flex-1 ${secondaryButton}`, "mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 active:bg-gray-100")}
+      className={webStyle(`flex-1 ${neutralButton}`, "mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 active:bg-gray-100")}
     >
       <ScanText className="size-4" aria-hidden="true" />
       기사님께 보여주기

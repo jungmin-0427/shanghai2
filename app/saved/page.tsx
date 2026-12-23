@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Pin } from "lucide-react";
-import { accentText, primaryButton, secondaryButton, webStyle } from "@/components/styles";
+import { accentText, primaryButton, softButton, webStyle } from "@/components/styles";
 import Link from "@/components/AppLink";
 import PlaceCard from "@/components/PlaceCard";
 import { useSavedPlaces } from "@/components/SavedPlacesProvider";
@@ -60,7 +60,7 @@ export default function SavedPlacesPage() {
       {state.status === "error" && (
         <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-4">
           <p role="alert" className="text-sm text-gray-700">저장한 장소를 불러오지 못했어요.</p>
-          <button type="button" onClick={() => void reload()} className={webStyle(`mt-3 px-4 ${secondaryButton}`, "mt-3 rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-700")}>
+          <button type="button" onClick={() => void reload()} className={webStyle(`mt-3 px-4 ${softButton}`, "mt-3 rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-700")}>
             다시 시도
           </button>
         </div>

@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
-import { mutedText, secondaryButton, softRed, webStyle } from "@/components/styles";
+import { mutedText, softButton, softRed, webStyle } from "@/components/styles";
 import ImageAreaMap from "@/components/ImageAreaMap";
 import { markCourseEntry } from "@/components/CourseBackButton";
 import PlaceCard from "@/components/PlaceCard";
@@ -55,7 +55,7 @@ function PlacesContent({ search }: { search: string }) {
             공유된 장소를 찾을 수 없어요.
           </p>
         )}
-        <a href="/places" className={webStyle(`mt-4 ${secondaryButton}`, "mt-4 block rounded-xl border border-red-200 bg-white px-4 py-3 text-center text-sm font-semibold text-red-700")}>
+        <a href="/places" className={webStyle(`mt-4 ${softButton}`, "mt-4 block rounded-xl border border-red-200 bg-white px-4 py-3 text-center text-sm font-semibold text-red-700")}>
           장소 탐색하기
         </a>
         {toast && <Toast data={toast} onClose={() => setToast(null)} />}
