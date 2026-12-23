@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Pin } from "lucide-react";
+import { accentText, primaryButton, secondaryButton, webStyle } from "@/components/styles";
 import Link from "@/components/AppLink";
 import PlaceCard from "@/components/PlaceCard";
 import { useSavedPlaces } from "@/components/SavedPlacesProvider";
@@ -59,7 +60,7 @@ export default function SavedPlacesPage() {
       {state.status === "error" && (
         <div className="mt-4 rounded-2xl border border-gray-100 bg-white p-4">
           <p role="alert" className="text-sm text-gray-700">저장한 장소를 불러오지 못했어요.</p>
-          <button type="button" onClick={() => void reload()} className="mt-3 rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-700">
+          <button type="button" onClick={() => void reload()} className={webStyle(`mt-3 px-4 ${secondaryButton}`, "mt-3 rounded-xl bg-red-50 px-4 py-2 text-sm font-semibold text-red-700")}>
             다시 시도
           </button>
         </div>
@@ -70,7 +71,7 @@ export default function SavedPlacesPage() {
           {pinnedHotel && (
             <section className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-2" aria-labelledby="pinned-hotel">
               <div className="flex items-center justify-between gap-2 px-2 pb-1">
-                <h2 id="pinned-hotel" className="flex items-center gap-1.5 text-sm font-bold text-red-800">
+                <h2 id="pinned-hotel" className={`flex items-center gap-1.5 text-sm font-bold ${accentText}`}>
                   <Pin className="size-4" aria-hidden="true" /> 고정한 숙소
                 </h2>
                 <button type="button" disabled={pinning} onClick={() => void pinHotel(null)} className="min-h-10 text-sm font-medium text-gray-700">
@@ -80,7 +81,7 @@ export default function SavedPlacesPage() {
               {showShortcutHint && (
                 <div className="mb-2 rounded-xl bg-white px-3 py-2 text-sm text-gray-700">
                   <p>여행 중 빠르게 다시 열려면 토스 상단 <strong>더보기 → 홈 화면에 추가하기</strong>를 눌러 보세요.</p>
-                  <button type="button" onClick={() => setShowShortcutHint(false)} className="mt-1 min-h-9 px-1 font-semibold text-red-800">닫기</button>
+                  <button type="button" onClick={() => setShowShortcutHint(false)} className={`mt-1 min-h-9 px-1 font-semibold ${accentText}`}>닫기</button>
                 </div>
               )}
               <PlaceCard place={pinnedHotel} onCopied={setToast} surface="saved_list" />
@@ -96,7 +97,7 @@ export default function SavedPlacesPage() {
                     disabled={pinning}
                     onClick={() => void pinHotel(place.id)}
                     aria-label={`${place.nameKo} 숙소로 고정`}
-                    className="mt-1 flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-red-800 hover:bg-red-50 disabled:opacity-50"
+                    className={`mt-1 flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium ${accentText} hover:bg-red-50 disabled:opacity-50`}
                   >
                     <Pin className="size-4" aria-hidden="true" /> 숙소로 고정
                   </button>
@@ -107,10 +108,10 @@ export default function SavedPlacesPage() {
         </>
       ) : (
         <div className="mt-4 flex flex-col items-center rounded-2xl border border-gray-100 bg-white px-6 py-10 text-center">
-          <Bookmark className="mb-3 size-6 text-red-600" aria-hidden="true" />
+          <Bookmark className={`mb-3 size-6 ${webStyle("text-red-500", "text-red-600")}`} aria-hidden="true" />
           <h2 className="text-sm font-semibold text-gray-900">아직 저장한 장소가 없어요</h2>
           <p className="mt-2 text-sm text-gray-600">장소 카드의 북마크를 누르면 여기에 모여요.</p>
-          <Link href="/places" className="mt-5 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700">
+          <Link href="/places" className={webStyle(`mt-5 ${primaryButton}`, "mt-5 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700")}>
             장소 탐색하기
           </Link>
         </div>

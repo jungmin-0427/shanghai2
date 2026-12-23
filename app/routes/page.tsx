@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, Send } from "lucide-react";
+import { accentText, softRed, webStyle } from "@/components/styles";
 import CourseBackButton from "@/components/CourseBackButton";
 import RouteStops from "@/components/RouteStops";
 import ShareRouteButton from "@/components/ShareRouteButton";
@@ -28,7 +29,7 @@ export default function RoutesPage() {
               <summary className="cursor-pointer list-none p-4 [&::-webkit-details-marker]:hidden">
                 <h2 className="break-keep pr-28 text-base font-bold text-gray-900">{route.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">{route.description}</p>
-                <p className="mt-2 text-xs font-semibold text-red-800">예상 {route.duration} · 장소 {route.stops.length}곳</p>
+                <p className={`mt-2 text-xs font-semibold ${accentText}`}>예상 {route.duration} · 장소 {route.stops.length}곳</p>
                 <ChevronDown className="absolute right-4 top-[18px] size-4 text-gray-600 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="rounded-b-2xl border-t border-stone-100 bg-stone-50 px-3 pb-4 pt-3">
@@ -39,7 +40,7 @@ export default function RoutesPage() {
               route={route}
               surface="course"
               onToast={setToast}
-              className="absolute right-10 top-2 flex h-9 items-center gap-1 rounded-full bg-red-50 px-3 text-xs font-semibold text-red-800 hover:bg-red-100 active:bg-red-100 disabled:opacity-50"
+              className={`absolute right-10 top-2 flex h-9 items-center gap-1 rounded-full px-3 text-xs disabled:opacity-50 ${webStyle(`font-medium ${softRed}`, "bg-red-50 font-semibold text-red-800 hover:bg-red-100 active:bg-red-100")}`}
             >
               <Send className="size-3.5" aria-hidden="true" /> 공유
             </ShareRouteButton>

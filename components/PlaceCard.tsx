@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Copy, Map, MapPin, ScanText, Send } from "lucide-react";
+import { mutedText, primaryButton, secondaryButton, webStyle } from "@/components/styles";
 import type { Place } from "@/data/places";
 import { placeChecks } from "@/data/placeChecks";
 import { openAmap } from "@/lib/amap";
@@ -97,6 +98,42 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
     }
   }
 
+  const copyButton = (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        void copyAddress();
+      }}
+      className={webStyle(`flex-1 ${secondaryButton}`, "flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-red-50 text-red-400 hover:bg-red-100 active:bg-red-100")}
+    >
+      <Copy className="w-4 h-4" />
+      주소 복사
+    </button>
+  );
+  const amapButton = (
+    <button
+      onClick={handleAmap}
+      className={webStyle(`w-full ${primaryButton}`, "flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium bg-red-500 text-white hover:bg-red-600 active:bg-red-700 transition-all")}
+    >
+      <Map className="w-4 h-4" />
+      고덕지도 열기
+    </button>
+  );
+  const driverButton = (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (surface === "saved_list") trackRetention("saved_place_open", surface);
+        setAddressDialog({});
+      }}
+      className={webStyle(`flex-1 ${secondaryButton}`, "mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 active:bg-gray-100")}
+    >
+      <ScanText className="size-4" aria-hidden="true" />
+      기사님께 보여주기
+    </button>
+  );
+
   return (
     <div
       id={place.id}
@@ -111,7 +148,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
             <span>{CATEGORY_EMOJI[place.category]}</span>
             {CATEGORY_LABEL[place.category]}
           </span>
-          <span className="text-xs text-gray-400 bg-gray-50 px-2 py-0.5 rounded-full border border-gray-100">
+          <span className={`text-xs ${mutedText} bg-gray-50 px-2 py-0.5 rounded-full border border-gray-100`}>
             {place.area}
           </span>
         </div>
@@ -123,7 +160,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
             aria-label={`${place.nameKo} 저장`}
             aria-pressed={isSaved}
             title={isSaved ? "저장 해제" : "내 장소에 저장"}
-            className={`grid size-10 place-items-center rounded-full transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 ${isSaved ? "text-red-600" : "text-gray-900"}`}
+            className={`grid size-10 place-items-center rounded-full transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 ${isSaved ? webStyle("text-red-500", "text-red-600") : "text-gray-900"}`}
           >
             <Bookmark className={`size-4 ${isSaved ? "fill-current" : ""}`} aria-hidden="true" />
           </button>
@@ -167,38 +204,23 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
         </details>
       )}
 
-      <div className="flex gap-2">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            void copyAddress();
-          }}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-red-50 text-red-400 hover:bg-red-100 active:bg-red-100"
-        >
-          <Copy className="w-4 h-4" />
-          주소 복사
-        </button>
-        <button
-          onClick={handleAmap}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium bg-red-500 text-white hover:bg-red-600 active:bg-red-700 transition-all"
-        >
-          <Map className="w-4 h-4" />
-          고덕지도 열기
-        </button>
-      </div>
-
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          if (surface === "saved_list") trackRetention("saved_place_open", surface);
-          setAddressDialog({});
-        }}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 active:bg-gray-100"
-      >
-        <ScanText className="size-4" aria-hidden="true" />
-        기사님께 보여주기
-      </button>
+      {isToss ? (
+        <>
+          <div className="flex gap-2">
+            {copyButton}
+            {amapButton}
+          </div>
+          {driverButton}
+        </>
+      ) : (
+        <>
+          {amapButton}
+          <div className="mt-2 flex gap-2">
+            {copyButton}
+            {driverButton}
+          </div>
+        </>
+      )}
 
       {addressDialog && (
         <PlaceAddressDialog

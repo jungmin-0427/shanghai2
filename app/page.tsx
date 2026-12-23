@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { mutedText, secondaryButton, softRed, webStyle } from "@/components/styles";
 import Link from "@/components/AppLink";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
@@ -77,7 +78,7 @@ export default function HomePage() {
 
       <div className="px-4 pt-5">
         {!isFiltering && (
-          <Link href="/routes" onClick={markCourseEntry} className="mb-5 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+          <Link href="/routes" onClick={markCourseEntry} className={webStyle(`mb-5 flex h-12 items-center justify-between rounded-xl px-4 text-sm font-medium ${softRed}`, "mb-5 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800")}>
             반나절 추천 코스 <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         )}
@@ -88,7 +89,7 @@ export default function HomePage() {
               <h2 className="text-sm font-bold text-gray-900">
                 {isFiltering ? "검색 결과" : "주요 장소"}
               </h2>
-              <span className="text-xs text-gray-400">
+              <span className={`text-xs ${mutedText}`}>
                 총 <span className="font-semibold text-gray-700">{isFiltering ? filteredPopular.length : places.length}</span>개 장소
               </span>
             </div>
@@ -103,7 +104,7 @@ export default function HomePage() {
                 height={80}
                 className="mb-3 opacity-50"
               />
-              <p className="text-sm text-gray-400">장소를 찾을 수 없어요</p>
+              <p className={`text-sm ${mutedText}`}>장소를 찾을 수 없어요</p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
@@ -120,7 +121,7 @@ export default function HomePage() {
           {!isFiltering && (
             <Link
               href="/places"
-              className="mt-4 flex items-center justify-center gap-1.5 w-full py-3 rounded-xl border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition-all"
+              className={webStyle(`mt-4 w-full ${secondaryButton}`, "mt-4 flex items-center justify-center gap-1.5 w-full py-3 rounded-xl border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition-all")}
             >
               전체 {places.length}개 장소 보기 <ChevronRight className="w-4 h-4" />
             </Link>
@@ -129,7 +130,7 @@ export default function HomePage() {
       </div>
 
       <footer className="px-4 pt-8 pb-2 text-center">
-        <Link href="/privacy" className="text-xs text-gray-400 underline">
+        <Link href="/privacy" className={`text-xs underline ${mutedText}`}>
           개인정보처리방침
         </Link>
       </footer>

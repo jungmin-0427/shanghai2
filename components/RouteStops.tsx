@@ -1,4 +1,5 @@
 import { Footprints } from "lucide-react";
+import { accentText } from "@/components/styles";
 import PlaceCard from "@/components/PlaceCard";
 import type { ToastData } from "@/components/Toast";
 import { places } from "@/data/places";
@@ -25,7 +26,7 @@ export default function RouteStops({ route, onCopied, surface }: {
                   <Footprints className="size-4" aria-hidden="true" /> 이전 장소에서 도보 약 {walkFromPrevious}
                 </p>
               )}
-              <p className="mb-1 pl-1 text-xs font-semibold text-red-800">{index + 1}번째 방문</p>
+              <p className={`mb-1 pl-1 text-xs font-semibold ${accentText}`}>{index + 1}번째 방문</p>
               <PlaceCard place={place} onCopied={onCopied} surface={surface} />
             </li>
           );

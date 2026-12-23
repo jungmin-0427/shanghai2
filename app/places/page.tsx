@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
+import { mutedText, secondaryButton, softRed, webStyle } from "@/components/styles";
 import ImageAreaMap from "@/components/ImageAreaMap";
 import { markCourseEntry } from "@/components/CourseBackButton";
 import PlaceCard from "@/components/PlaceCard";
@@ -54,7 +55,7 @@ function PlacesContent({ search }: { search: string }) {
             공유된 장소를 찾을 수 없어요.
           </p>
         )}
-        <a href="/places" className="mt-4 block rounded-xl border border-red-200 bg-white px-4 py-3 text-center text-sm font-semibold text-red-700">
+        <a href="/places" className={webStyle(`mt-4 ${secondaryButton}`, "mt-4 block rounded-xl border border-red-200 bg-white px-4 py-3 text-center text-sm font-semibold text-red-700")}>
           장소 탐색하기
         </a>
         {toast && <Toast data={toast} onClose={() => setToast(null)} />}
@@ -79,7 +80,7 @@ function PlacesContent({ search }: { search: string }) {
           <SearchBar value={query} onChange={setQuery} />
           <div className="mt-2">
             <TravelInfoChips>
-              <Link href="/routes" onClick={markCourseEntry} className={`${chipClass} ml-auto bg-red-50 text-red-800 active:bg-red-100`}>
+              <Link href="/routes" onClick={markCourseEntry} className={`${chipClass} ml-auto ${softRed}`}>
                 추천 코스 <ChevronRight className="-mr-1 size-3.5 max-[359px]:hidden" aria-hidden="true" />
               </Link>
             </TravelInfoChips>
@@ -109,7 +110,7 @@ function PlacesContent({ search }: { search: string }) {
         </div>
         <button
           onClick={() => setAreasExpanded((v) => !v)}
-          className="mt-2 w-full flex items-center justify-center gap-1 py-1.5 text-xs text-gray-400 hover:text-red-400 transition-colors"
+          className={`mt-2 w-full flex items-center justify-center gap-1 py-1.5 text-xs ${mutedText} hover:text-red-400 transition-colors`}
         >
           {areasExpanded
             ? <><ChevronUp className="w-3.5 h-3.5" /> 접기</>
@@ -129,7 +130,7 @@ function PlacesContent({ search }: { search: string }) {
           <div className="flex items-center gap-2 mb-2">
             <button
               onClick={() => setArea("all")}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-100 text-xs font-semibold text-red-500 hover:bg-red-100 transition-colors"
+              className={webStyle(`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${softRed}`, "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-100 text-xs font-semibold text-red-500 hover:bg-red-100 transition-colors")}
             >
               <MapPin className="w-3 h-3" />
               {area}
@@ -138,7 +139,7 @@ function PlacesContent({ search }: { search: string }) {
           </div>
         )}
         {filtered.length > 0 && (
-          <p className="text-xs text-gray-400">
+          <p className={`text-xs ${mutedText}`}>
             총 <span className="font-semibold text-gray-700">{filtered.length}</span>개 장소
           </p>
         )}
@@ -155,8 +156,8 @@ function PlacesContent({ search }: { search: string }) {
               height={80}
               className="mb-3 opacity-60"
             />
-            <p className="text-sm font-medium mb-1 text-gray-400">장소를 찾을 수 없어요</p>
-            <p className="text-xs text-gray-400">다른 키워드나 필터를 시도해보세요</p>
+            <p className={`text-sm font-medium mb-1 ${mutedText}`}>장소를 찾을 수 없어요</p>
+            <p className={`text-xs ${mutedText}`}>다른 키워드나 필터를 시도해보세요</p>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
