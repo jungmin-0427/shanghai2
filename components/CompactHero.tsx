@@ -16,7 +16,6 @@ interface CompactHeroProps {
 
 export default function CompactHero({ searchValue, onSearchChange }: CompactHeroProps) {
   const [tipIndex, setTipIndex] = useState(0);
-  const isSearching = searchValue.trim() !== "";
 
   useEffect(() => {
     const timer = setInterval(() => setTipIndex((prev) => (prev + 1) % TRAVEL_TIPS.length), 10000);
@@ -25,11 +24,7 @@ export default function CompactHero({ searchValue, onSearchChange }: CompactHero
 
   return (
     <div className="bg-gradient-to-b from-red-50 to-white px-4 pb-2 pt-1">
-      {/* 검색 중에는 접어서 결과를 더 많이 보여줘요. */}
-      <div
-        inert={isSearching}
-        className={`relative overflow-hidden transition-[height,opacity] duration-200 motion-reduce:transition-none ${isSearching ? "h-1 opacity-0" : "h-22"}`}
-      >
+      <div className="relative h-22 overflow-hidden">
         <div className="flex h-22 flex-col items-start justify-end gap-1.5 pb-1.5 pr-[118px]">
           <p className="rounded-2xl rounded-br-sm border border-amber-100 bg-amber-50 px-2.5 py-1 text-[11px] font-medium leading-snug text-gray-600">
             {TRAVEL_TIPS[tipIndex]}

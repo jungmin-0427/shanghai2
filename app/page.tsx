@@ -16,7 +16,8 @@ import { filterPlaces, sortByPopularity } from "@/lib/utils";
 import { getSharedEntryPath, getTossSharedEntryPath } from "@/lib/travel";
 
 // 새 히어로는 웹에서 먼저 확인하고, 토스는 기존 히어로를 유지해요.
-const Hero = process.env.NEXT_PUBLIC_TOSS_BUILD === "1" ? HeroBanner : CompactHero;
+const isToss = process.env.NEXT_PUBLIC_TOSS_BUILD === "1";
+const Hero = isToss ? HeroBanner : CompactHero;
 
 const popularPlaces = sortByPopularity(places).slice(0, 6);
 
@@ -59,7 +60,7 @@ export default function HomePage() {
 
   return (
     <main className="pt-12 pb-24 bg-stone-50">
-      {!isFiltering && <SavedPlaceShortcut />}
+      {isToss && !isFiltering && <SavedPlaceShortcut />}
       {/* Hero Banner + 검색창 */}
       <Hero searchValue={query} onSearchChange={setQuery} />
 
@@ -67,6 +68,9 @@ export default function HomePage() {
       <div className="bg-white border-b border-gray-100 pt-2 pb-2 sticky top-12 z-20 shadow-sm">
         <CategoryTabs selected={category} onChange={setCategory} />
       </div>
+
+      {/* 검색하거나 카테고리를 골라도 검색창이 움직이지 않도록 웹에서는 카테고리 아래에 둬요. */}
+      {!isToss && !isFiltering && <SavedPlaceShortcut />}
 
       <div className="px-4 pt-5">
         {!isFiltering && (
