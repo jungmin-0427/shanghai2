@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Copy, Map, MapPin, ScanText, Send } from "lucide-react";
-import { mutedText, neutralButton, primaryButton, webStyle } from "@/components/styles";
+import { mutedText, neutralButton, primaryButton } from "@/components/styles";
 import type { Place } from "@/data/places";
 import { placeChecks } from "@/data/placeChecks";
 import { openAmap } from "@/lib/amap";
@@ -104,7 +104,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
         e.stopPropagation();
         void copyAddress();
       }}
-      className={webStyle(`flex-1 ${neutralButton}`, "flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-red-50 text-red-400 hover:bg-red-100 active:bg-red-100")}
+      className={`flex-1 ${neutralButton}`}
     >
       <Copy className="w-4 h-4" />
       주소 복사
@@ -113,7 +113,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
   const amapButton = (
     <button
       onClick={handleAmap}
-      className={webStyle(`w-full ${primaryButton}`, "flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-sm font-medium bg-red-500 text-white hover:bg-red-600 active:bg-red-700 transition-all")}
+      className={`w-full ${primaryButton}`}
     >
       <Map className="w-4 h-4" />
       고덕지도 열기
@@ -127,7 +127,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
         if (surface === "saved_list") trackRetention("saved_place_open", surface);
         setAddressDialog({});
       }}
-      className={webStyle(`flex-1 ${neutralButton}`, "mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50 active:bg-gray-100")}
+      className={`flex-1 ${neutralButton}`}
     >
       <ScanText className="size-4" aria-hidden="true" />
       기사님께 보여주기
@@ -160,7 +160,7 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
             aria-label={`${place.nameKo} 저장`}
             aria-pressed={isSaved}
             title={isSaved ? "저장 해제" : "내 장소에 저장"}
-            className={`grid size-10 place-items-center rounded-full transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 ${isSaved ? webStyle("text-red-500", "text-red-600") : "text-gray-900"}`}
+            className={`grid size-10 place-items-center rounded-full transition-colors hover:bg-gray-100 active:bg-gray-200 disabled:opacity-50 ${isSaved ? "text-red-500" : "text-gray-900"}`}
           >
             <Bookmark className={`size-4 ${isSaved ? "fill-current" : ""}`} aria-hidden="true" />
           </button>
@@ -204,23 +204,11 @@ export default function PlaceCard({ place, onCopied, onClick, surface }: PlaceCa
         </details>
       )}
 
-      {isToss ? (
-        <>
-          <div className="flex gap-2">
-            {copyButton}
-            {amapButton}
-          </div>
-          {driverButton}
-        </>
-      ) : (
-        <>
-          {amapButton}
-          <div className="mt-2 flex gap-2">
-            {copyButton}
-            {driverButton}
-          </div>
-        </>
-      )}
+      {amapButton}
+      <div className="mt-2 flex gap-2">
+        {copyButton}
+        {driverButton}
+      </div>
 
       {addressDialog && (
         <PlaceAddressDialog

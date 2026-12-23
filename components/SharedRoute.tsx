@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronLeft, Share2 } from "lucide-react";
-import { accentText, primaryButton, webStyle } from "@/components/styles";
+import { accentText, primaryButton } from "@/components/styles";
 import Link from "@/components/AppLink";
 import RouteStops from "@/components/RouteStops";
 import ShareRouteButton from "@/components/ShareRouteButton";
@@ -36,7 +36,7 @@ export default function SharedRoute({ route }: { route: WalkingRoute }) {
         <h1 className="text-xl font-bold text-gray-900">{route.title}</h1>
         <p className="mt-2 text-sm leading-relaxed text-gray-700">{route.description}</p>
         <p className={`mt-2 text-xs font-semibold ${accentText}`}>예상 {route.duration} · 장소 {route.stops.length}곳</p>
-        <ShareRouteButton route={route} surface={surface} onToast={setToast} className={webStyle(`mt-4 w-full ${primaryButton}`, "mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50")}>
+        <ShareRouteButton route={route} surface={surface} onToast={setToast} className={`mt-4 w-full ${primaryButton}`}>
           <Share2 className="size-4" aria-hidden="true" /> 코스 공유하기
         </ShareRouteButton>
       </header>

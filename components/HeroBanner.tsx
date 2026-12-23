@@ -17,7 +17,7 @@ function loadWeatherCache(): Stamped<WeatherData> | null {
   // Storage restrictions or a malformed cache must not prevent a network request.
   try {
     const d = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) ?? "null");
-    return d && isFresh(d) &&
+    return d && Date.now() - d.cachedAt < WEATHER_MAX_AGE &&
       [d.temp, d.code, d.todayMax, d.todayMin, d.tomorrowCode, d.tomorrowMax, d.tomorrowMin].every(Number.isFinite) ? d : null;
   } catch { return null; }
 }
@@ -40,6 +40,8 @@ export function useWeather(initial?: Stamped<WeatherData> | null) {
         setData(known);
         return;
       }
+      // 새 값을 받는 동안 최근 값을 먼저 보여줘요.
+      if (known && Date.now() - known.cachedAt < WEATHER_MAX_AGE) setData(known);
       const res = await fetch(WEATHER_API_URL, { signal: controller.signal });
       if (!res.ok) throw new Error(`Weather API: ${res.status}`);
       latestWeather = { ...parseWeather(await res.json()), cachedAt: Date.now() };

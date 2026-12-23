@@ -19,7 +19,18 @@ const LINES = [
 ];
 
 // 다른 탭에 다녀올 때마다 인사하지 않도록 앱을 연 뒤 한 번만 보여줘요.
+// 토스는 탭을 옮길 때 페이지를 새로 열어서 세션 저장소에도 남겨요.
+const GREETED_KEY = "mascot-greeted";
 let greeted = false;
+
+function wasGreeted() {
+  try { return greeted || sessionStorage.getItem(GREETED_KEY) === "1"; } catch { return greeted; }
+}
+
+function rememberGreeting() {
+  greeted = true;
+  try { sessionStorage.setItem(GREETED_KEY, "1"); } catch {}
+}
 
 interface CompactHeroProps {
   searchValue: string;
@@ -39,9 +50,9 @@ export default function CompactHero({ searchValue, onSearchChange, info }: Compa
   }
 
   useEffect(() => {
-    if (greeted) return;
+    if (wasGreeted()) return;
     const timer = setTimeout(() => {
-      greeted = true;
+      rememberGreeting();
       if (nextId.current === 0) say(GREETING);
     }, 800);
     return () => clearTimeout(timer);

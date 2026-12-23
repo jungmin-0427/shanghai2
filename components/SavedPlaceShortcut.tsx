@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Pin } from "lucide-react";
-import { accentText, softButton, webStyle } from "@/components/styles";
+import { accentText, softButton } from "@/components/styles";
 import Link from "@/components/AppLink";
 import PlaceAddressDialog from "@/components/PlaceAddressDialog";
 import { useSavedPlaces } from "@/components/SavedPlacesProvider";
@@ -38,7 +38,7 @@ export default function SavedPlaceShortcut() {
         <button type="button" onClick={() => {
           setAddressPlace(place);
           trackRetention("saved_place_open", "home_shortcut");
-        }} className={webStyle(`mt-2 w-full ${softButton}`, "mt-2 min-h-11 w-full rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-800 hover:bg-red-100")}>
+        }} className={`mt-2 w-full ${softButton}`}>
           {pinned ? "숙소 주소 보여주기" : "주소 보기"}
         </button>
       </div>

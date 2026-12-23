@@ -18,8 +18,8 @@ export default function BottomNav() {
       <div className="flex max-w-lg mx-auto">
         {navItems.map(({ href, label, icon: Icon }) => {
           const isPage = pathname === href;
-          // 추천 코스는 탐색에 속한 화면이에요. 토스는 기존 표시를 유지해요.
-          const active = isPage || (process.env.NEXT_PUBLIC_TOSS_BUILD !== "1" && href === "/places" && pathname.startsWith("/routes"));
+          // 추천 코스는 탐색에 속한 화면이에요.
+          const active = isPage || (href === "/places" && pathname.startsWith("/routes"));
           return (
             <Link
               key={href}

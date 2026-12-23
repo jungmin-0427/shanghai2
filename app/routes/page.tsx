@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, Send } from "lucide-react";
-import { accentText, softRed, webStyle } from "@/components/styles";
+import { accentText, softRed } from "@/components/styles";
 import CourseBackButton from "@/components/CourseBackButton";
 import RouteStops from "@/components/RouteStops";
 import ShareRouteButton from "@/components/ShareRouteButton";
@@ -40,7 +40,7 @@ export default function RoutesPage() {
               route={route}
               surface="course"
               onToast={setToast}
-              className={`absolute right-10 top-2 flex h-9 items-center gap-1 rounded-full px-3 text-xs disabled:opacity-50 ${webStyle(`font-medium ${softRed}`, "bg-red-50 font-semibold text-red-800 hover:bg-red-100 active:bg-red-100")}`}
+              className={`absolute right-10 top-2 flex h-9 items-center gap-1 rounded-full px-3 text-xs disabled:opacity-50 font-medium ${softRed}`}
             >
               <Send className="size-3.5" aria-hidden="true" /> 공유
             </ShareRouteButton>

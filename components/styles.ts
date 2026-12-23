@@ -1,5 +1,5 @@
 /**
- * 상하이콕 웹 디자인 기준
+ * 상하이콕 디자인 기준 (웹·토스 공통)
  *
  * 빨강은 두 가지만 써요.
  * - 채운 빨강(red-500): 화면에서 가장 중요한 행동, 선택된 항목, 강조 글자
@@ -11,11 +11,6 @@
  * 홈·탐색 상단은 배경색 없이 검색창 테두리(red-400, 포커스 red-500)로만 포인트를 줘요.
  * 경고 문구는 읽기 쉽게 진한 빨강(red-800)을, 카테고리 배지는 구분용 색을 그대로 써요.
  */
-const isToss = process.env.NEXT_PUBLIC_TOSS_BUILD === "1";
-
-/** 토스는 새 디자인을 켜기 전까지 기존 스타일을 유지해요. */
-export const webStyle = (web: string, toss: string) => (isToss ? toss : web);
-
 const button = "flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl font-medium transition-colors disabled:opacity-50";
 const soft = "bg-red-50 text-red-400 hover:bg-red-100 active:bg-red-100";
 
@@ -26,5 +21,5 @@ export const softButton = `${secondary} ${soft}`;
 /** 알약·배너처럼 모양이 다른 곳에 쓰는 연한 빨강 */
 export const softRed = soft;
 
-export const accentText = webStyle("text-red-500", "text-red-800");
-export const mutedText = webStyle("text-gray-500", "text-gray-400");
+export const accentText = "text-red-500";
+export const mutedText = "text-gray-500";

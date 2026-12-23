@@ -2,11 +2,6 @@
 
 import { Search, X } from "lucide-react";
 
-// 토스는 기존 색과 그림자를 유지하고, 웹은 그림자 없이 붉은 테두리만 써요.
-const inputStyle = process.env.NEXT_PUBLIC_TOSS_BUILD === "1"
-  ? "shadow-sm border-red-300 focus:ring-2 focus:ring-red-400 focus:border-red-400"
-  : "border-red-400 focus:border-red-500";
-
 interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
@@ -27,7 +22,7 @@ export default function SearchBar({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label="장소 검색"
-        className={`w-full pl-9 pr-9 py-3 bg-white border-2 rounded-xl text-sm text-gray-800 placeholder-gray-400 transition-colors focus:outline-none ${inputStyle}`}
+        className="w-full pl-9 pr-9 py-3 bg-white border-2 border-red-400 rounded-xl text-sm text-gray-800 placeholder-gray-400 transition-colors focus:border-red-500 focus:outline-none"
       />
       {value && (
         <button

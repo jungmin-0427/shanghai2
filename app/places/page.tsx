@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
-import { mutedText, softButton, softRed, webStyle } from "@/components/styles";
+import { mutedText, softButton, softRed } from "@/components/styles";
 import ImageAreaMap from "@/components/ImageAreaMap";
 import CourseBanner from "@/components/CourseBanner";
 import PlaceCard from "@/components/PlaceCard";
@@ -12,10 +12,7 @@ import { places, AREAS } from "@/data/places";
 import type { Category, Area } from "@/data/places";
 import { CATEGORY_LABEL, filterPlaces } from "@/lib/utils";
 import SearchBar from "@/components/SearchBar";
-import Link from "@/components/AppLink";
 import { resolveSharedPlace } from "@/lib/travel";
-
-const isToss = process.env.NEXT_PUBLIC_TOSS_BUILD === "1";
 
 function subscribeToLocation(callback: () => void) {
   window.addEventListener("popstate", callback);
@@ -54,7 +51,7 @@ function PlacesContent({ search }: { search: string }) {
             공유된 장소를 찾을 수 없어요.
           </p>
         )}
-        <a href="/places" className={webStyle(`mt-4 ${softButton}`, "mt-4 block rounded-xl border border-red-200 bg-white px-4 py-3 text-center text-sm font-semibold text-red-700")}>
+        <a href="/places" className={`mt-4 ${softButton}`}>
           장소 탐색하기
         </a>
         {toast && <Toast data={toast} onClose={() => setToast(null)} />}
@@ -66,23 +63,14 @@ function PlacesContent({ search }: { search: string }) {
 
   return (
     <main className="pt-12 pb-24 bg-stone-50">
-      {/* 새 상단은 웹에서 먼저 확인하고, 토스는 기존 상단을 유지해요. */}
-      {isToss ? (
-        <div className="px-4 pt-4 pb-2">
-          <h1 className="text-lg font-bold text-gray-900">탐색</h1>
-          <div className="mt-3"><SearchBar value={query} onChange={setQuery} /></div>
-          <Link href="/routes" className="mt-3 inline-block text-sm font-semibold text-red-700">반나절 추천 코스 보기</Link>
-        </div>
-      ) : (
-        <div className="px-4 pt-3">
-          <h1 className="sr-only">탐색</h1>
-          <SearchBar value={query} onChange={setQuery} />
-          <CourseBanner className="mt-3" />
-        </div>
-      )}
+      <div className="px-4 pt-3">
+        <h1 className="sr-only">탐색</h1>
+        <SearchBar value={query} onChange={setQuery} />
+        <CourseBanner className="mt-3" />
+      </div>
 
       {/* 지역 필터 */}
-      <div className={`bg-white mx-4 ${isToss ? "mt-4" : "mt-3"} rounded-2xl border border-gray-100 shadow-sm px-4 pt-3 pb-3 mb-4`}>
+      <div className="bg-white mx-4 mt-3 rounded-2xl border border-gray-100 shadow-sm px-4 pt-3 pb-3 mb-4">
         <div className="grid grid-cols-3 gap-2">
           {AREAS.filter((a) => a.value !== "all")
             .slice(0, areasExpanded ? undefined : 3)
@@ -123,7 +111,7 @@ function PlacesContent({ search }: { search: string }) {
           <div className="flex items-center gap-2 mb-2">
             <button
               onClick={() => setArea("all")}
-              className={webStyle(`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${softRed}`, "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-50 border border-red-100 text-xs font-semibold text-red-500 hover:bg-red-100 transition-colors")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${softRed}`}
             >
               <MapPin className="w-3 h-3" />
               {area}

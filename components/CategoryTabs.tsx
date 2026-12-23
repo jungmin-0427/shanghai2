@@ -1,6 +1,5 @@
 "use client";
 
-import { webStyle } from "@/components/styles";
 import type { Category } from "@/data/places";
 import { CATEGORIES } from "@/data/places";
 
@@ -19,7 +18,7 @@ export default function CategoryTabs({ selected, onChange }: CategoryTabsProps) 
           className={`flex shrink-0 items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all
             ${
               selected === cat.value
-                ? `bg-red-500 text-white ${webStyle("border border-red-500", "shadow-md")}`
+                ? "bg-red-500 text-white border border-red-500"
                 : "bg-white text-gray-600 border border-gray-200 hover:border-red-300 hover:text-red-500"
             }`}
         >

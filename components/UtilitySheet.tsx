@@ -131,6 +131,8 @@ export function useExchangeRate(enabled: boolean, initial?: Rate | null) {
       setUpdatedAt(formatTime(known.cachedAt));
       return;
     }
+    // 새 값을 받는 동안 마지막 값을 먼저 보여줘요.
+    if (known) setRate(known.rate);
     setIsLoading(true);
     setIsError(false);
     const controller = new AbortController();

@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { mutedText, softButton, webStyle } from "@/components/styles";
+import { mutedText, softButton } from "@/components/styles";
 import Link from "@/components/AppLink";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
 import CategoryTabs from "@/components/CategoryTabs";
 import CompactHero from "@/components/CompactHero";
-import HeroBanner from "@/components/HeroBanner";
 import PlaceCard from "@/components/PlaceCard";
 import SavedPlaceShortcut from "@/components/SavedPlaceShortcut";
 import Toast, { type ToastData } from "@/components/Toast";
@@ -18,9 +17,6 @@ import type { Category } from "@/data/places";
 import { filterPlaces, sortByPopularity } from "@/lib/utils";
 import type { TravelInfo } from "@/lib/travelInfo";
 import { getSharedEntryPath, getTossSharedEntryPath } from "@/lib/travel";
-
-// 새 히어로는 웹에서 먼저 확인하고, 토스는 기존 히어로를 유지해요.
-const isToss = process.env.NEXT_PUBLIC_TOSS_BUILD === "1";
 
 const routeIds = walkingRoutes.map(({ id }) => id);
 const popularPlaces = sortByPopularity(places).slice(0, 6);
@@ -61,32 +57,22 @@ export default function HomePage({ info }: { info?: TravelInfo }) {
   const filteredPopular = isFiltering
     ? filterPlaces(places, { query, category, area: "all" })
     : popularPlaces;
-  // 웹은 카테고리가 이 안내들 아래에 있어서, 카테고리를 골라도 버튼이 움직이지 않게 검색할 때만 숨겨요.
-  const showShortcuts = isToss ? !isFiltering : query.trim() === "";
+  // 카테고리가 이 안내들 아래에 있어서, 카테고리를 골라도 버튼이 움직이지 않게 검색할 때만 숨겨요.
+  const showShortcuts = query.trim() === "";
 
   return (
     <main className="pt-12 pb-24 bg-stone-50">
-      {isToss && !isFiltering && <SavedPlaceShortcut />}
       {/* Hero Banner + 검색창 */}
-      {isToss
-        ? <HeroBanner searchValue={query} onSearchChange={setQuery} />
-        : <CompactHero searchValue={query} onSearchChange={setQuery} info={info} />}
+      <CompactHero searchValue={query} onSearchChange={setQuery} info={info} />
 
-      {/* 카테고리 — sticky */}
-      {isToss && (
-        <div className="bg-white border-b border-gray-100 pt-2 pb-2 sticky top-12 z-20 shadow-sm">
-          <CategoryTabs selected={category} onChange={setCategory} />
-        </div>
-      )}
+      {/* 검색해도 검색창이 움직이지 않도록 검색창 아래에 둬요. */}
+      {showShortcuts && <SavedPlaceShortcut />}
 
-      {/* 검색해도 검색창이 움직이지 않도록 웹에서는 검색창 아래에 둬요. */}
-      {!isToss && showShortcuts && <SavedPlaceShortcut />}
-
-      <div className={`px-4 ${webStyle("pt-1", "pt-5")}`}>
+      <div className="px-4 pt-1">
         {showShortcuts && <CourseBanner className="mb-5" />}
         {/* 장소 섹션 */}
         <section>
-          <div className={`flex items-center justify-between ${webStyle("mb-1", "mb-3")}`}>
+          <div className="flex items-center justify-between mb-1">
             <div className="flex flex-col gap-0.5">
               <h2 className="text-sm font-bold text-gray-900">
                 {isFiltering ? "검색 결과" : "주요 장소"}
@@ -97,12 +83,10 @@ export default function HomePage({ info }: { info?: TravelInfo }) {
             </div>
           </div>
 
-          {/* 웹은 카테고리를 목록 바로 위에 두고, 배경을 이어 붙여 스크롤할 때만 상단에 고정돼요. */}
-          {!isToss && (
-            <div className="sticky top-12 z-20 -mx-4 mb-1 bg-stone-50 pb-1 pt-2">
-              <CategoryTabs selected={category} onChange={setCategory} />
-            </div>
-          )}
+          {/* 목록 바로 위에 두고, 배경을 이어 붙여 스크롤할 때만 상단에 고정돼요. */}
+          <div className="sticky top-12 z-20 -mx-4 mb-1 bg-stone-50 pb-1 pt-2">
+            <CategoryTabs selected={category} onChange={setCategory} />
+          </div>
 
           {filteredPopular.length === 0 ? (
             <div className="text-center py-12 flex flex-col items-center">
@@ -130,7 +114,7 @@ export default function HomePage({ info }: { info?: TravelInfo }) {
           {!isFiltering && (
             <Link
               href="/places"
-              className={webStyle(`mt-4 w-full ${softButton}`, "mt-4 flex items-center justify-center gap-1.5 w-full py-3 rounded-xl border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition-all")}
+              className={`mt-4 w-full ${softButton}`}
             >
               전체 {places.length}개 장소 보기 <ChevronRight className="w-4 h-4" />
             </Link>
