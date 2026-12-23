@@ -61,6 +61,8 @@ export default function HomePage() {
   const filteredPopular = isFiltering
     ? filterPlaces(places, { query, category, area: "all" })
     : popularPlaces;
+  // 웹은 카테고리가 이 안내들 아래에 있어서, 카테고리를 골라도 버튼이 움직이지 않게 검색할 때만 숨겨요.
+  const showShortcuts = isToss ? !isFiltering : query.trim() === "";
 
   return (
     <main className="pt-12 pb-24 bg-stone-50">
@@ -69,22 +71,24 @@ export default function HomePage() {
       <Hero searchValue={query} onSearchChange={setQuery} />
 
       {/* 카테고리 — sticky */}
-      <div className="bg-white border-b border-gray-100 pt-2 pb-2 sticky top-12 z-20 shadow-sm">
-        <CategoryTabs selected={category} onChange={setCategory} />
-      </div>
+      {isToss && (
+        <div className="bg-white border-b border-gray-100 pt-2 pb-2 sticky top-12 z-20 shadow-sm">
+          <CategoryTabs selected={category} onChange={setCategory} />
+        </div>
+      )}
 
-      {/* 검색하거나 카테고리를 골라도 검색창이 움직이지 않도록 웹에서는 카테고리 아래에 둬요. */}
-      {!isToss && !isFiltering && <SavedPlaceShortcut />}
+      {/* 검색해도 검색창이 움직이지 않도록 웹에서는 검색창 아래에 둬요. */}
+      {!isToss && showShortcuts && <SavedPlaceShortcut />}
 
-      <div className="px-4 pt-5">
-        {!isFiltering && (
+      <div className={`px-4 ${webStyle("pt-2", "pt-5")}`}>
+        {showShortcuts && (
           <Link href="/routes" onClick={markCourseEntry} className={webStyle(`mb-5 flex h-12 items-center justify-between rounded-xl px-4 text-sm font-medium ${softRed}`, "mb-5 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800")}>
             반나절 추천 코스 <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         )}
         {/* 장소 섹션 */}
         <section>
-          <div className="flex items-center justify-between mb-3">
+          <div className={`flex items-center justify-between ${webStyle("mb-1", "mb-3")}`}>
             <div className="flex flex-col gap-0.5">
               <h2 className="text-sm font-bold text-gray-900">
                 {isFiltering ? "검색 결과" : "주요 장소"}
@@ -94,6 +98,13 @@ export default function HomePage() {
               </span>
             </div>
           </div>
+
+          {/* 웹은 카테고리를 목록 바로 위에 두고, 배경을 이어 붙여 스크롤할 때만 상단에 고정돼요. */}
+          {!isToss && (
+            <div className="sticky top-12 z-20 -mx-4 mb-1 bg-stone-50 pb-1 pt-2">
+              <CategoryTabs selected={category} onChange={setCategory} />
+            </div>
+          )}
 
           {filteredPopular.length === 0 ? (
             <div className="text-center py-12 flex flex-col items-center">
