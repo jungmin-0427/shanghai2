@@ -17,12 +17,14 @@ export default function BottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-100 safe-bottom">
       <div className="flex max-w-lg mx-auto">
         {navItems.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href;
+          const isPage = pathname === href;
+          // 추천 코스는 탐색에 속한 화면이에요. 토스는 기존 표시를 유지해요.
+          const active = isPage || (process.env.NEXT_PUBLIC_TOSS_BUILD !== "1" && href === "/places" && pathname.startsWith("/routes"));
           return (
             <Link
               key={href}
               href={href}
-              aria-current={active ? "page" : undefined}
+              aria-current={isPage ? "page" : active ? "true" : undefined}
               className={`flex-1 flex flex-col items-center gap-0.5 py-3 text-xs font-medium transition-colors
                 ${active ? "text-red-500" : "text-gray-400 hover:text-gray-600"}`}
             >

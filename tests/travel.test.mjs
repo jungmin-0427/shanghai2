@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl, getTossPlaceId, resolveSharedPlace, getRouteShareUrl, getTossSharedEntryPath } from "../lib/travel.ts";
+import { readFileSync } from "node:fs";
+import { getNextDay, getShanghaiDay, isValidRate, getPlaceShareUrl, getTossPlaceId, resolveSharedPlace, getRouteOgImage, getRouteShareUrl, getTossSharedEntryPath } from "../lib/travel.ts";
 import { filterPlaces, sortByPopularity } from "../lib/utils.ts";
 import { getAmapUrl } from "../lib/amap.ts";
 import { readSavedPlaces, updateSavedPlaceIds, changeSavedPlace, changePinnedHotel, getSavedPlaceShortcut, isSharedPlaceReused } from "../lib/savedPlaces.ts";
@@ -66,15 +67,22 @@ test("links shared from a private Toss test stay on the same test deployment", (
 });
 
 test("the pilot course opens directly from web, public Toss and private Toss links", () => {
-  const landingPath = "/routes/old-town-bund?from=share";
-  assert.equal(getRouteShareUrl(), `https://shanghaikok.vercel.app${landingPath}`);
-  assert.equal(getTossSharedEntryPath(getRouteShareUrl(true)), landingPath);
-  const privateUrl = getRouteShareUrl(true, "intoss-private://shanghaikok?_deploymentId=test&host=web&place=old");
-  assert.equal(privateUrl, "intoss-private://shanghaikok?_deploymentId=test&host=web&route=old-town-bund");
-  assert.equal(getTossSharedEntryPath(privateUrl), landingPath);
-  assert.equal(getTossSharedEntryPath("intoss://shanghaikok?route=unknown"), "/routes");
-  assert.equal(getTossSharedEntryPath("intoss://another-app?route=old-town-bund"), null);
-  assert.equal(getTossSharedEntryPath("intoss://shanghaikok?route=old-town-bund&place=r1%26extra"), "/places?place=r1%26extra");
+  const routeIds = walkingRoutes.map(({ id }) => id);
+  for (const id of routeIds) {
+    const landingPath = `/routes/${id}?from=share`;
+    assert.equal(getRouteShareUrl(id), `https://shanghaikok.vercel.app${landingPath}`);
+    assert.equal(getTossSharedEntryPath(getRouteShareUrl(id, true), routeIds), landingPath);
+    const privateUrl = getRouteShareUrl(id, true, "intoss-private://shanghaikok?_deploymentId=test&host=web&place=old");
+    assert.equal(privateUrl, `intoss-private://shanghaikok?_deploymentId=test&host=web&route=${id}`);
+    assert.equal(getTossSharedEntryPath(privateUrl, routeIds), landingPath);
+    // 미리보기 이미지는 1200×600 PNG여야 해요.
+    const png = readFileSync(new URL(`../public${new URL(getRouteOgImage(id)).pathname}`, import.meta.url));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 600]);
+  }
+  assert.ok(routeIds.includes("old-town-bund"), "the already shared course link must keep working");
+  assert.equal(getTossSharedEntryPath("intoss://shanghaikok?route=unknown", routeIds), "/routes");
+  assert.equal(getTossSharedEntryPath("intoss://another-app?route=old-town-bund", routeIds), null);
+  assert.equal(getTossSharedEntryPath("intoss://shanghaikok?route=old-town-bund&place=r1%26extra", routeIds), "/places?place=r1%26extra");
 });
 
 test("shared place lookup distinguishes missing, blank and valid IDs from normal browsing", () => {

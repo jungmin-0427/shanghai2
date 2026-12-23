@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
 import ImageAreaMap from "@/components/ImageAreaMap";
+import { markCourseEntry } from "@/components/CourseBackButton";
 import PlaceCard from "@/components/PlaceCard";
 import Toast, { type ToastData } from "@/components/Toast";
 import { places, AREAS } from "@/data/places";
@@ -78,7 +79,7 @@ function PlacesContent({ search }: { search: string }) {
           <SearchBar value={query} onChange={setQuery} />
           <div className="mt-2">
             <TravelInfoChips>
-              <Link href="/routes" className={`${chipClass} ml-auto bg-red-50 text-red-800 active:bg-red-100`}>
+              <Link href="/routes" onClick={markCourseEntry} className={`${chipClass} ml-auto bg-red-50 text-red-800 active:bg-red-100`}>
                 추천 코스 <ChevronRight className="-mr-1 size-3.5 max-[359px]:hidden" aria-hidden="true" />
               </Link>
             </TravelInfoChips>

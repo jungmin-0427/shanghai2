@@ -10,7 +10,9 @@ import HeroBanner from "@/components/HeroBanner";
 import PlaceCard from "@/components/PlaceCard";
 import SavedPlaceShortcut from "@/components/SavedPlaceShortcut";
 import Toast, { type ToastData } from "@/components/Toast";
+import { markCourseEntry } from "@/components/CourseBackButton";
 import { places } from "@/data/places";
+import { walkingRoutes } from "@/data/routes";
 import type { Category } from "@/data/places";
 import { filterPlaces, sortByPopularity } from "@/lib/utils";
 import { getSharedEntryPath, getTossSharedEntryPath } from "@/lib/travel";
@@ -19,6 +21,7 @@ import { getSharedEntryPath, getTossSharedEntryPath } from "@/lib/travel";
 const isToss = process.env.NEXT_PUBLIC_TOSS_BUILD === "1";
 const Hero = isToss ? HeroBanner : CompactHero;
 
+const routeIds = walkingRoutes.map(({ id }) => id);
 const popularPlaces = sortByPopularity(places).slice(0, 6);
 
 export default function HomePage() {
@@ -31,13 +34,13 @@ export default function HomePage() {
 
     let active = true;
     async function openSharedEntry() {
-      let path = getSharedEntryPath(new URLSearchParams(window.location.search));
+      let path = getSharedEntryPath(new URLSearchParams(window.location.search), routeIds);
       try {
         const { Environment } = await import("@apps-in-toss/web-framework");
         if (!active) return;
         const initialUrl = Environment.initialURL;
         if (sessionStorage.getItem("opened-place-url") !== initialUrl) {
-          const initialPath = getTossSharedEntryPath(initialUrl);
+          const initialPath = getTossSharedEntryPath(initialUrl, routeIds);
           path ??= initialPath;
           if (initialPath !== null) sessionStorage.setItem("opened-place-url", initialUrl);
         }
@@ -74,7 +77,7 @@ export default function HomePage() {
 
       <div className="px-4 pt-5">
         {!isFiltering && (
-          <Link href="/routes" className="mb-5 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
+          <Link href="/routes" onClick={markCourseEntry} className="mb-5 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
             반나절 추천 코스 <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         )}

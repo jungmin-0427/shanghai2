@@ -1,4 +1,6 @@
 import type { MetadataRoute } from 'next'
+import { walkingRoutes } from '@/data/routes'
+import { getRoutePath } from '@/lib/travel'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://shanghaikok.vercel.app'
@@ -19,11 +21,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.8,
     },
-    {
-      url: `${baseUrl}/routes/old-town-bund`,
-      changeFrequency: 'monthly',
+    ...walkingRoutes.map(({ id }) => ({
+      url: `${baseUrl}${getRoutePath(id)}`,
+      changeFrequency: 'monthly' as const,
       priority: 0.8,
-    },
+    })),
     {
       url: `${baseUrl}/privacy`,
       changeFrequency: 'yearly',
