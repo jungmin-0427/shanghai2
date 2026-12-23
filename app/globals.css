@@ -114,7 +114,7 @@ html.is-android-app textarea {
 
 @keyframes mascot-sway {
   from { translate: 0; }
-  to   { translate: var(--sway, 5px); }
+  to   { translate: calc(var(--sway) * var(--direction, 1)); }
 }
 
 @keyframes mascot-fade {

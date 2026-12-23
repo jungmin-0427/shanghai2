@@ -6,14 +6,14 @@ import SearchBar from "@/components/SearchBar";
 import TravelInfoChips from "@/components/TravelInfoChips";
 
 const GREETING = "나를 눌러봐 👆";
-// 마스코트 폭 안에 한 줄로 떠야 해서 이모지 포함 9자 안팎으로 짧게 써요.
+// 마스코트 폭 안에 한 줄로 떠야 해서 "커피는 신천지 거리☕"보다 길지 않게 써요.
 const LINES = [
-  "야경은 7시! ✨",
+  "야경은 와이탄! ✨",
   "배고파… 🥟",
   "예원은 밤에 🏮",
   "찰칵! 📸",
-  "디즈니 예매! 🎢",
-  "커피 한 잔? ☕",
+  "디즈니 미리 예매! 🎢",
+  "커피는 신천지 거리☕",
   "쇼핑 가자 🛍️",
 ];
 
@@ -71,14 +71,14 @@ export default function CompactHero({ searchValue, onSearchChange }: CompactHero
         </button>
 
         {/* 마스코트 영역 안에서만 떠올라 상단바와 날씨·환율을 가리지 않아요. */}
-        <div role="status" className="pointer-events-none absolute bottom-0 -right-2 h-22 w-[117px]">
+        <div role="status" className="pointer-events-none absolute bottom-0 -right-3 h-22 w-[121px] [--sway:2px] min-[360px]:-right-2 min-[360px]:w-[140px] min-[360px]:[--sway:5px]">
           {bubbles.map(({ id, text }) => (
             <span
               key={id}
               onAnimationEnd={({ animationName }) => {
                 if (animationName === "mascot-fade") setBubbles((prev) => prev.filter((bubble) => bubble.id !== id));
               }}
-              className={`mascot-bubble absolute bottom-1 whitespace-nowrap rounded-full bg-gray-900/75 px-2.5 py-1 text-[11px] font-medium leading-4 text-white ${id % 2 ? "right-0 [--sway:-5px]" : "left-0"}`}
+              className={`mascot-bubble absolute bottom-1 whitespace-nowrap rounded-full bg-gray-900/75 px-2 py-1 text-[10px] min-[360px]:text-[11px] font-medium leading-4 text-white ${id % 2 ? "right-0 [--direction:-1]" : "left-0"}`}
             >
               {text}
             </span>
