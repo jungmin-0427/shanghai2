@@ -46,7 +46,7 @@ export default function CompactHero({ searchValue, onSearchChange }: CompactHero
   }, []);
 
   return (
-    <div className="overflow-x-clip bg-gradient-to-b from-red-50 to-white px-4 pb-2 pt-1">
+    <div className="overflow-x-clip bg-gradient-to-b from-red-200 to-white px-4 pb-2 pt-1">
       <div className="relative h-22">
         <div className="flex h-22 flex-col items-start justify-end gap-1.5 pb-2">
           <p className="pl-1 text-[13px] font-bold text-gray-800">지금 상하이는</p>
