@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
 import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import ImageAreaMap from "@/components/ImageAreaMap";
+import MapWeather from "@/components/MapWeather";
 import PlaceCard from "@/components/PlaceCard";
 import Toast, { type ToastData } from "@/components/Toast";
 import { places, AREAS } from "@/data/places";
@@ -101,8 +102,10 @@ function PlacesContent({ search }: { search: string }) {
       </div>
 
       {/* 상하이 지도 필터 */}
-      <div className="mx-4 mb-4">
+      <div className="relative mx-4 mb-4">
         <ImageAreaMap selected={area} onSelect={handleMapSelect} />
+        {/* 웹에서 먼저 확인하는 기능이라 토스에는 아직 표시하지 않아요. */}
+        {process.env.NEXT_PUBLIC_TOSS_BUILD !== "1" && <MapWeather />}
       </div>
 
       {/* 결과 카운트 */}
