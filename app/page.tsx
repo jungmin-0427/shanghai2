@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { mutedText, softButton, softRed, webStyle } from "@/components/styles";
+import { mutedText, softButton, webStyle } from "@/components/styles";
 import Link from "@/components/AppLink";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
@@ -11,7 +11,7 @@ import HeroBanner from "@/components/HeroBanner";
 import PlaceCard from "@/components/PlaceCard";
 import SavedPlaceShortcut from "@/components/SavedPlaceShortcut";
 import Toast, { type ToastData } from "@/components/Toast";
-import { markCourseEntry } from "@/components/CourseBackButton";
+import CourseBanner from "@/components/CourseBanner";
 import { places } from "@/data/places";
 import { walkingRoutes } from "@/data/routes";
 import type { Category } from "@/data/places";
@@ -80,12 +80,8 @@ export default function HomePage() {
       {/* 검색해도 검색창이 움직이지 않도록 웹에서는 검색창 아래에 둬요. */}
       {!isToss && showShortcuts && <SavedPlaceShortcut />}
 
-      <div className={`px-4 ${webStyle("pt-2", "pt-5")}`}>
-        {showShortcuts && (
-          <Link href="/routes" onClick={markCourseEntry} className={webStyle(`mb-5 flex h-12 items-center justify-between rounded-xl px-4 text-sm font-medium ${softRed}`, "mb-5 flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800")}>
-            반나절 추천 코스 <ChevronRight className="size-4" aria-hidden="true" />
-          </Link>
-        )}
+      <div className={`px-4 ${webStyle("pt-1", "pt-5")}`}>
+        {showShortcuts && <CourseBanner className="mb-5" />}
         {/* 장소 섹션 */}
         <section>
           <div className={`flex items-center justify-between ${webStyle("mb-1", "mb-3")}`}>

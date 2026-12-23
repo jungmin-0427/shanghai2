@@ -1,17 +1,17 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useWeather } from "@/components/HeroBanner";
 import {
   ExchangeSheet, formatKrw, getWeatherEmoji, getWeatherLabel, useExchangeRate, WeatherSheet,
 } from "@/components/UtilitySheet";
 import { getShanghaiDay, type CalendarDay } from "@/lib/travel";
 
-export const chipClass =
+const chipClass =
   "flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-red-100 px-3 text-[13px] font-semibold";
 
-/** 홈과 탐색에서 함께 쓰는 날씨·환율 버튼. children은 같은 줄 끝에 붙어요. */
-export default function TravelInfoChips({ children }: { children?: ReactNode }) {
+/** 홈 상단의 날씨·환율 버튼 */
+export default function TravelInfoChips() {
   const [today, setToday] = useState<CalendarDay | null>(null);
   const [exchangeOpen, setExchangeOpen] = useState(false);
   const weather = useWeather();
@@ -43,7 +43,6 @@ export default function TravelInfoChips({ children }: { children?: ReactNode }) 
           <span aria-hidden="true" className="max-[359px]:hidden">💱</span>
           {exchange.rate ? `1위안 ${formatKrw(exchange.rate)}원` : "환율"}
         </button>
-        {children}
       </div>
       <WeatherSheet isOpen={today !== null} onClose={() => setToday(null)} weather={weather.data} today={today}
         isLoading={weather.isLoading} isError={weather.isError} onRetry={weather.refresh} />

@@ -2,17 +2,16 @@
 
 import { useState, useSyncExternalStore, useRef } from "react";
 import Image from "next/image";
-import { MapPin, ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
+import { MapPin, ChevronDown, ChevronUp } from "lucide-react";
 import { mutedText, softButton, softRed, webStyle } from "@/components/styles";
 import ImageAreaMap from "@/components/ImageAreaMap";
-import { markCourseEntry } from "@/components/CourseBackButton";
+import CourseBanner from "@/components/CourseBanner";
 import PlaceCard from "@/components/PlaceCard";
 import Toast, { type ToastData } from "@/components/Toast";
 import { places, AREAS } from "@/data/places";
 import type { Category, Area } from "@/data/places";
 import { CATEGORY_LABEL, filterPlaces } from "@/lib/utils";
 import SearchBar from "@/components/SearchBar";
-import TravelInfoChips, { chipClass } from "@/components/TravelInfoChips";
 import Link from "@/components/AppLink";
 import { resolveSharedPlace } from "@/lib/travel";
 
@@ -78,13 +77,7 @@ function PlacesContent({ search }: { search: string }) {
         <div className="px-4 pt-3">
           <h1 className="sr-only">탐색</h1>
           <SearchBar value={query} onChange={setQuery} />
-          <div className="mt-2">
-            <TravelInfoChips>
-              <Link href="/routes" onClick={markCourseEntry} className={`${chipClass} ml-auto ${softRed}`}>
-                추천 코스 <ChevronRight className="-mr-1 size-3.5 max-[359px]:hidden" aria-hidden="true" />
-              </Link>
-            </TravelInfoChips>
-          </div>
+          <CourseBanner className="mt-3" />
         </div>
       )}
 
